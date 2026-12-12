@@ -15,11 +15,13 @@ import { ShieldCheck,
   Shield,
   FileJson,
   Share2,
+  Download,
 } from 'lucide-react';
 import { analyzeText, MAX_INPUT_LENGTH } from './lib/detector';
 import { supabase } from './lib/supabase';
 import { csvCell } from './lib/csv';
 import { buildShareText } from './lib/share';
+import { readShareTarget } from './lib/shareTarget';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
 import RiskMeter from './components/RiskMeter';
 import IndicatorList from './components/IndicatorList';
@@ -283,6 +285,13 @@ async function fetchAIAnalysis(rawText: string): Promise<{ status: string; confi
   }
 }
 
+// The browser event that lets an installed app show its own install prompt.
+// It is not in the DOM type definitions, so we declare the parts we use.
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice?: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export default function App() {
   const [inputText, setInputText] = useState('');
   const [result, setResult] = useState<ScanResult | null>(null);
@@ -300,7 +309,9 @@ export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [analysisProgress, setAnalysisProgress] = useState(0);
   const [exportingCsv, setExportingCsv] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const analysisKey = useRef(0);
+  const shareHandled = useRef(false);
 
   const fetchHistory = useCallback(async () => {
     const { data, error } = await supabase.from('scans').select('*').order('created_at', { ascending: false }).limit(50);
@@ -373,6 +384,52 @@ export default function App() {
   const handleAnalyze = useCallback(() => {
     void analyzeSource(inputText);
   }, [analyzeSource, inputText]);
+
+  // Android share sheet: the app opens as /?share_text=...&share_url=...
+  // Scan that message once, then drop the query so a refresh starts clean.
+  useEffect(() => {
+    if (shareHandled.current) return;
+    shareHandled.current = true;
+
+    const incoming = readShareTarget(new URLSearchParams(window.location.search));
+    if (!incoming) return;
+
+    setInputText(incoming.slice(0, maxChars));
+    setActivePresetId(null);
+    setShowExamples(false);
+    setAnalyzedAt(new Date());
+    void analyzeSource(incoming);
+
+    window.history.replaceState({}, '', window.location.pathname);
+  }, [analyzeSource]);
+
+  // Keep the browser's install event so one button can show its prompt.
+  useEffect(() => {
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const onInstalled = () => setInstallPrompt(null);
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    try {
+      await installPrompt.prompt();
+    } catch (error) {
+      console.error('Install prompt failed:', error);
+    }
+    // The event works only once, so the button goes away either way.
+    setInstallPrompt(null);
+  };
 
   const handleSelectPreset = useCallback(
     (preset: DemoPreset) => {
@@ -577,6 +634,15 @@ export default function App() {
                 <Sparkles className="h-4 w-4 text-indigo-400" />
                 <span>Pattern-based threat analysis engine</span>
               </div>
+              {installPrompt && (
+                <button
+                  onClick={handleInstall}
+                  className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-indigo-500/40 hover:bg-slate-800"
+                >
+                  <Download className="h-3.5 w-3.5 text-indigo-400" />
+                  Install app
+                </button>
+              )}
               <button
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 className="theme-toggle"

@@ -24,6 +24,17 @@ export default defineConfig({
             purpose: 'any',
           },
         ],
+        // Android "Share to ScamGuard": the text and the link arrive as query
+        // parameters on the app URL, which src/lib/shareTarget.ts reads.
+        share_target: {
+          action: '/',
+          method: 'GET',
+          params: {
+            title: 'share_title',
+            text: 'share_text',
+            url: 'share_url',
+          },
+        },
       },
     }),
   ],
