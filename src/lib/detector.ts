@@ -56,6 +56,8 @@ const rules: Rule[] = [
       /\b(gift card|itunes|google play|amazon card|steam card|vanilla card|green dot|moneygram|western union|bitcoin|crypto|wallet address)\b/gi,
       /\b(winn(ing|er)|prize|lottery|sweepstakes|inherit(ance|ed)|beneficiary|unclaimed|fund)\b/gi,
       /\b(processing fee|transfer fee|clearance fee|registration fee|delivery fee|release fee)\b/gi,
+      // A rupee amount after a payment verb, for example "pay Rs 500".
+      /\b(pay|send|transfer|deposit|remit)\s+(rs\.?|inr|rupees?|₹)\s*[\d,]+/gi,
       /\b(claim your|you(?:'ve| have) (won|been selected|been chosen))\b/gi,
     ],
   },

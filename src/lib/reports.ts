@@ -177,6 +177,18 @@ export function canSubmitReport(
   return Boolean(key) && reported[key] !== true && pending[key] !== true;
 }
 
+/** The one state a report row shows: confirmed, sending, or ready to send. */
+export type ReportUiState = 'reported' | 'sending' | 'ready';
+
+/**
+ * A reported identifier shows only the thank-you line, even if a count exists
+ * and a request is somehow still marked pending. One state, never two.
+ */
+export function reportUiState(alreadyReported: boolean, pending: boolean): ReportUiState {
+  if (alreadyReported) return 'reported';
+  return pending ? 'sending' : 'ready';
+}
+
 /** True when this browser already reported the identifier. */
 export function hasReported(kind: ReportKind, value: string): boolean {
   try {

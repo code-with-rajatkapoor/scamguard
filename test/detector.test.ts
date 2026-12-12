@@ -6,6 +6,9 @@
 //   3. Clean, legitimate texts stay "safe" (score < 30).
 //   4. Empty input yields a 0-score "safe" result and scores are capped at 100.
 //
+// Each case also pins the exact score, so a pattern change cannot move an old
+// verdict by even one point.
+//
 // Run: npx tsx test/detector.test.ts
 
 import { analyzeText } from '../src/lib/detector';
@@ -16,6 +19,7 @@ type ScamCase = {
   text: string;
   expectLevel: 'danger' | 'caution';
   minScore: number;
+  exactScore: number;
 };
 
 type SafeCase = {
@@ -23,16 +27,23 @@ type SafeCase = {
   name: string;
   text: string;
   maxScore: number;
+  exactScore: number;
 };
 
 type Case = ScamCase | SafeCase;
 
-function scam(name: string, text: string, expectLevel: 'danger' | 'caution', minScore: number): ScamCase {
-  return { kind: 'scam', name, text, expectLevel, minScore };
+function scam(
+  name: string,
+  text: string,
+  expectLevel: 'danger' | 'caution',
+  minScore: number,
+  exactScore: number
+): ScamCase {
+  return { kind: 'scam', name, text, expectLevel, minScore, exactScore };
 }
 
-function safe(name: string, text: string, maxScore: number): SafeCase {
-  return { kind: 'safe', name, text, maxScore };
+function safe(name: string, text: string, maxScore: number, exactScore: number): SafeCase {
+  return { kind: 'safe', name, text, maxScore, exactScore };
 }
 
 const scamCases: ScamCase[] = [
@@ -40,19 +51,22 @@ const scamCases: ScamCase[] = [
     'bank phishing (account lock + OTP + fake domain)',
     'Dear Customer, your HDFC account is locked due to suspicious activity. Verify now at http://hdfc-bank-verify.xyz and confirm your OTP and password.',
     'danger',
-    65
+    65,
+    100
   ),
   scam(
     'credential harvest (fake login link)',
     'Click here to verify your account: http://login-verify.top and enter your password, OTP and CVV immediately.',
     'danger',
-    65
+    65,
+    94
   ),
   scam(
     'lottery / prize scam (gift card + processing fee)',
     'You have been chosen to win a $5,000 gift card. Send your credit card number plus a $20 processing fee to claim.',
     'danger',
-    65
+    65,
+    68
   ),
 ];
 
@@ -61,19 +75,29 @@ const borderlineScamCases: ScamCase[] = [
     'romance / money-transfer scam (mild indicators)',
     'I am a soldier deployed overseas and need help transferring $2,000. Send your bank card and $300 for fees to complete this.',
     'caution',
-    30
+    30,
+    32
+  ),
+  scam(
+    'urgent payment to an unknown UPI ID (rupee amount)',
+    'URGENT: verify now, pay Rs 500 to demo-check@ybl immediately.',
+    'caution',
+    56,
+    56
   ),
   scam(
     'fake job / check-deposit scam',
     'You have been hired. Deposit this check and wire the remaining balance to our Bitcoin wallet at http://google-jobs-offer.online.',
     'danger',
-    65
+    65,
+    100
   ),
   scam(
     'urgency / legal threat',
     'Your bank account will be suspended in 2 hours. Legal action and arrest will follow if you fail to verify now.',
     'danger',
-    65
+    65,
+    86
   ),
 ];
 
@@ -81,18 +105,23 @@ const safeCases: SafeCase[] = [
   safe(
     'normal follow-up email',
     'Hi, just following up on the project timeline. Can we meet Thursday to review the design mockups? No action needed until next week.',
-    30
+    30,
+    0
   ),
   safe(
     'work thanks message',
     'Thanks for the Q3 update. The notes look solid and I agree with the Thursday review slot.',
-    30
+    30,
+    0
   ),
   safe(
     'personal message',
     'Dear Sarah, I hope you are well. The meeting went well yesterday and I look forward to our call.',
-    30
+    30,
+    0
   ),
+  // A plain amount of money with no payment verb must not trip the new rule.
+  safe('chat about a price', 'The tickets cost 500 rupees each, we can book on Thursday.', 30, 0),
 ];
 
 const emptyCase: SafeCase = {
@@ -100,6 +129,7 @@ const emptyCase: SafeCase = {
   name: 'empty string',
   text: '',
   maxScore: 30,
+  exactScore: 0,
 };
 
 const cases: Case[] = [...scamCases, ...borderlineScamCases, ...safeCases, emptyCase];
@@ -112,26 +142,28 @@ for (const c of cases) {
 
   if (c.kind === 'scam') {
     const levelOK = r.riskLevel === c.expectLevel && r.riskScore >= c.minScore;
-    ok = levelOK;
+    ok = levelOK && r.riskScore === c.exactScore;
     if (!ok) {
       const reasons: string[] = [];
       if (r.riskLevel !== c.expectLevel) reasons.push(`level: expected ${c.expectLevel}, got ${r.riskLevel}`);
       if (r.riskScore < c.minScore) reasons.push(`score: expected >= ${c.minScore}, got ${r.riskScore}`);
+      if (r.riskScore !== c.exactScore) reasons.push(`exact score: expected ${c.exactScore}, got ${r.riskScore}`);
       failures.push(`[${c.name}]\n  ${c.text.slice(0, 60)}...\n  ${reasons.join('; ')}`);
     }
   } else {
     const levelOK = r.riskLevel === 'safe' && r.riskScore < c.maxScore;
-    ok = levelOK;
+    ok = levelOK && r.riskScore === c.exactScore;
     if (!ok) {
       const reasons: string[] = [];
       if (r.riskLevel !== 'safe') reasons.push(`level: expected safe, got ${r.riskLevel}`);
       if (r.riskScore >= c.maxScore) reasons.push(`score: expected < ${c.maxScore}, got ${r.riskScore}`);
+      if (r.riskScore !== c.exactScore) reasons.push(`exact score: expected ${c.exactScore}, got ${r.riskScore}`);
       failures.push(`[${c.name}]\n  ${c.text.slice(0, 60)}...\n  ${reasons.join('; ')}`);
     }
   }
 
   if (ok) passed++;
-  console.log(`[${ok ? 'PASS' : 'FAIL'}] ${c.name.padEnd(38)} => level=${r.riskLevel.padEnd(7)} score=${r.riskScore}`);
+  console.log(`[${ok ? 'PASS' : 'FAIL'}] ${c.name.padEnd(46)} => level=${r.riskLevel.padEnd(7)} score=${r.riskScore}`);
 }
 
 // Max-length cap check

@@ -42,6 +42,7 @@ const EN: Record<string, string> = {
   identifiers_heading: 'UPI IDs and phone numbers found',
   report_this: 'Report this',
   reported_times: 'Reported # times',
+  reported_once: 'Reported 1 time',
   reported_thanks: 'Reported, thank you',
   reporting: 'Reporting...',
   share_warning: 'Share this warning',
@@ -87,6 +88,7 @@ const HI: Record<string, string> = {
   identifiers_heading: 'मिले UPI आईडी और फोन नंबर',
   report_this: 'रिपोर्ट करें',
   reported_times: '# बार रिपोर्ट किया गया',
+  reported_once: '1 बार रिपोर्ट किया गया',
   reported_thanks: 'रिपोर्ट हो गया, धन्यवाद',
   reporting: 'रिपोर्ट हो रहा है...',
   share_warning: 'यह चेतावनी साझा करें',
@@ -132,6 +134,7 @@ const TA: Record<string, string> = {
   identifiers_heading: 'கிடைத்த UPI ஐடி மற்றும் தொலைபேசி எண்கள்',
   report_this: 'புகார் அளிக்க',
   reported_times: '# முறை புகார் அளிக்கப்பட்டது',
+  reported_once: '1 முறை புகார் அளிக்கப்பட்டது',
   reported_thanks: 'புகார் பதிவானது, நன்றி',
   reporting: 'புகார் அனுப்பப்படுகிறது...',
   share_warning: 'இந்த எச்சரிக்கையைப் பகிருங்கள்',
@@ -177,6 +180,7 @@ const TE: Record<string, string> = {
   identifiers_heading: 'కనుగొన్న UPI ఐడీలు మరియు ఫోన్ నంబర్లు',
   report_this: 'నివేదించండి',
   reported_times: '# సార్లు నివేదించబడింది',
+  reported_once: '1 సారి నివేదించబడింది',
   reported_thanks: 'నివేదించబడింది, ధన్యవాదాలు',
   reporting: 'నివేదన పంపబడుతోంది...',
   share_warning: 'ఈ హెచ్చరికను పంచుకోండి',
@@ -222,6 +226,7 @@ const BN: Record<string, string> = {
   identifiers_heading: 'পাওয়া UPI আইডি ও ফোন নম্বর',
   report_this: 'রিপোর্ট করুন',
   reported_times: '# বার রিপোর্ট হয়েছে',
+  reported_once: '1 বার রিপোর্ট হয়েছে',
   reported_thanks: 'রিপোর্ট হয়েছে, ধন্যবাদ',
   reporting: 'রিপোর্ট পাঠানো হচ্ছে...',
   share_warning: 'এই সতর্কতা শেয়ার করুন',
@@ -267,6 +272,7 @@ const MR: Record<string, string> = {
   identifiers_heading: 'सापडलेले UPI आयडी आणि फोन नंबर',
   report_this: 'रिपोर्ट करा',
   reported_times: '# वेळा रिपोर्ट केले',
+  reported_once: '1 वेळ रिपोर्ट केले',
   reported_thanks: 'रिपोर्ट झाले, धन्यवाद',
   reporting: 'रिपोर्ट पाठवला जात आहे...',
   share_warning: 'ही चेतावणी शेअर करा',
@@ -341,6 +347,11 @@ export function tRule(lang: LangCode, type: string, fallback: string): string {
 /** "Reported # times" with the number filled in. "#" keeps every script clean. */
 export function tCount(lang: LangCode, key: string, n: number): string {
   return t(lang, key).replace('#', String(n));
+}
+
+/** "Reported 1 time" for one report, "Reported 3 times" for more. */
+export function reportedTimes(lang: LangCode, n: number): string {
+  return n === 1 ? t(lang, 'reported_once') : tCount(lang, 'reported_times', n);
 }
 
 /** The saved language, or English. */

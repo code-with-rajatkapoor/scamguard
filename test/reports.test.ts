@@ -3,7 +3,7 @@
 // The shared list only works when every client writes the same value for the
 // same identifier, so we check the exact normalised output.
 
-import { canSubmitReport, normaliseIdentifier } from '../src/lib/reports';
+import { canSubmitReport, normaliseIdentifier, reportUiState } from '../src/lib/reports';
 import type { ReportKind } from '../src/lib/reports';
 
 interface Case {
@@ -62,7 +62,27 @@ for (const c of guardCases) {
   }
 }
 
-const total = cases.length + guardCases.length;
+// A reported row shows one state. The count and the button must disappear.
+const stateCases = [
+  { name: 'not reported, not sending', reported: false, pending: false, expected: 'ready' },
+  { name: 'not reported, sending', reported: false, pending: true, expected: 'sending' },
+  { name: 'reported while a request is pending', reported: true, pending: true, expected: 'reported' },
+];
+
+for (const c of stateCases) {
+  const actual = reportUiState(c.reported, c.pending);
+  const ok = actual === c.expected;
+
+  console.log(`[${ok ? 'PASS' : 'FAIL'}] state ${c.name.padEnd(36)} -> ${actual}`);
+
+  if (ok) {
+    passed++;
+  } else {
+    failures.push(`state ${c.name}: expected ${c.expected}, got ${actual}`);
+  }
+}
+
+const total = cases.length + guardCases.length + stateCases.length;
 console.log(`\n${passed}/${total} report cases passed` + (failures.length ? `\n${failures.length} FAILURE(S)` : ''));
 if (failures.length) {
   for (const f of failures) console.error('  - ' + f);

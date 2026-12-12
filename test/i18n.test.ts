@@ -4,7 +4,7 @@
 // every language, in native script only, and a missing key must fall back to
 // English instead of showing a blank or a raw key name.
 
-import { LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, t } from '../src/lib/i18n';
+import { LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, reportedTimes, t } from '../src/lib/i18n';
 
 const failures: string[] = [];
 const nonEnglish = LANGS.filter((language) => language.code !== 'en');
@@ -78,7 +78,26 @@ console.log(`[${unknownOk ? 'PASS' : 'FAIL'}] unknown key is never empty or the 
 if (!fallbackOk) failures.push('fallback to English failed');
 if (!unknownOk) failures.push('unknown key returned empty text or the raw key');
 
-// 5. Three readable samples per language.
+// 5. Report counts: one report is singular, more are plural, in every language.
+const singular = reportedTimes('en', 1);
+const plural = reportedTimes('en', 3);
+const singularOk = singular === 'Reported 1 time';
+const pluralOk = plural === 'Reported 3 times';
+console.log(`[${singularOk ? 'PASS' : 'FAIL'}] English count 1 out=${JSON.stringify(singular)}`);
+console.log(`[${pluralOk ? 'PASS' : 'FAIL'}] English count 3 out=${JSON.stringify(plural)}`);
+if (!singularOk) failures.push(`English count 1: got ${JSON.stringify(singular)}`);
+if (!pluralOk) failures.push(`English count 3: got ${JSON.stringify(plural)}`);
+
+const hindiOne = reportedTimes('hi', 1);
+const hindiThree = reportedTimes('hi', 3);
+const hindiOneOk = hindiOne.includes('1') && !hindiOne.includes('3') && hindiOne !== hindiThree;
+const hindiThreeOk = hindiThree.includes('3') && hindiThree !== hindiOne;
+console.log(`[${hindiOneOk ? 'PASS' : 'FAIL'}] Hindi count 1 out=${JSON.stringify(hindiOne)}`);
+console.log(`[${hindiThreeOk ? 'PASS' : 'FAIL'}] Hindi count 3 out=${JSON.stringify(hindiThree)}`);
+if (!hindiOneOk) failures.push('Hindi count 1 does not use the singular key');
+if (!hindiThreeOk) failures.push('Hindi count 3 does not use the plural key');
+
+// 6. Three readable samples per language.
 const samples = ['heading', 'level_danger', 'rule_urgency'];
 console.log('\nSamples:');
 for (const language of LANGS) {

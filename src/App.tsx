@@ -27,10 +27,12 @@ import {
   hasReported,
   markReported,
   normaliseIdentifier,
+  reportUiState,
   submitReport,
   type ReportKind,
 } from './lib/reports';
-import { LANGS, loadLang, saveLang, t, tCount, type LangCode } from './lib/i18n';
+import { LANGS, loadLang, saveLang, reportedTimes, t, type LangCode } from './lib/i18n';
+import { HISTORY_QUERY_LIMIT } from './lib/history';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
 import RiskMeter from './components/RiskMeter';
 import IndicatorList from './components/IndicatorList';
@@ -328,7 +330,7 @@ export default function App() {
   const shareHandled = useRef(false);
 
   const fetchHistory = useCallback(async () => {
-    const { data, error } = await supabase.from('scans').select('*').order('created_at', { ascending: false }).limit(50);
+    const { data, error } = await supabase.from('scans').select('*').order('created_at', { ascending: false }).limit(HISTORY_QUERY_LIMIT);
     if (error) {
       console.error('Failed to load history:', error);
       return;
@@ -1061,7 +1063,7 @@ export default function App() {
                             const reportKey = normaliseIdentifier(kind, indicator.match ?? '');
                             const count = reportCounts[reportKey] ?? 0;
                             const alreadyReported = reportedMap[reportKey] === true;
-                            const reportPending = reporting[reportKey] === true;
+                            const reportState = reportUiState(alreadyReported, reporting[reportKey] === true);
 
                             return (
                             <div
@@ -1075,21 +1077,23 @@ export default function App() {
                                 <p className="text-sm font-mono break-all text-white">{indicator.match}</p>
                                 <p className="mt-1 text-xs text-slate-400">{indicator.description}</p>
                                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-                                  {count >= 1 && (
-                                    <span className="text-slate-500">
-                                      {tCount(lang, 'reported_times', count)}
-                                    </span>
-                                  )}
-                                  {alreadyReported ? (
+                                  {reportState === 'reported' ? (
                                     <span className="text-emerald-400">{t(lang, 'reported_thanks')}</span>
                                   ) : (
-                                    <button
-                                      onClick={() => void handleReport(kind, indicator.match ?? '')}
-                                      disabled={reportPending}
-                                      className="rounded-lg border border-slate-700 px-2 py-1 font-medium text-slate-300 transition-colors hover:border-indigo-500/40 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
-                                    >
-                                      {reportPending ? t(lang, 'reporting') : t(lang, 'report_this')}
-                                    </button>
+                                    <>
+                                      {count >= 1 && (
+                                        <span className="text-slate-500">{reportedTimes(lang, count)}</span>
+                                      )}
+                                      <button
+                                        onClick={() => void handleReport(kind, indicator.match ?? '')}
+                                        disabled={reportState === 'sending'}
+                                        className="rounded-lg border border-slate-700 px-2 py-1 font-medium text-slate-300 transition-colors hover:border-indigo-500/40 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                      >
+                                        {reportState === 'sending'
+                                          ? t(lang, 'reporting')
+                                          : t(lang, 'report_this')}
+                                      </button>
+                                    </>
                                   )}
                                 </div>
                               </div>

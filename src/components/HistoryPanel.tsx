@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { History, Trash2, ShieldCheck, AlertTriangle, ShieldAlert, Clock, Download, Loader2 } from 'lucide-react';
 import type { ScanRecord } from '@/types';
 import { buildHistoryCsv } from '@/lib/csv';
+import { historyCountLabel } from '@/lib/history';
 
 interface HistoryPanelProps {
   history: ScanRecord[];
@@ -77,7 +78,7 @@ export default function HistoryPanel({ history, onSelect, onDelete }: HistoryPan
       <div className="flex items-center gap-2 px-5 py-4 border-b border-slate-800">
         <History className="w-5 h-5 text-slate-400" />
         <h3 className="font-semibold text-white">Scan History</h3>
-        <span className="text-xs text-slate-500 ml-auto">{history.length} scans</span>
+        <span className="text-xs text-slate-500 ml-auto">{historyCountLabel(history.length)}</span>
       </div>
 
       {history.length === 0 ? (
