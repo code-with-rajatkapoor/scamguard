@@ -17,6 +17,7 @@ import { ShieldCheck,
 } from 'lucide-react';
 import { analyzeText, MAX_INPUT_LENGTH } from './lib/detector';
 import { supabase } from './lib/supabase';
+import { csvCell } from './lib/csv';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
 import RiskMeter from './components/RiskMeter';
 import IndicatorList from './components/IndicatorList';
@@ -488,9 +489,9 @@ export default function App() {
         h.risk_score?.toString() || '',
         h.risk_level || '',
         `${h.detected_indicators?.length || 0}`,
-        `${h.summary?.replace(/"/g, '""') || ''}"`,
+        h.summary || '',
       ]);
-      const csvContent = [headers, ...rows].map((r) => r.join(',')).join('\n');
+      const csvContent = [headers, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
       const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       const timestamp = new Date().toISOString().slice(0, 19).replace(/[^0-9]/g, '');

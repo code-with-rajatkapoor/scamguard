@@ -1,5 +1,6 @@
 import type { DetectedIndicator, RiskLevel, ScanResult, ThreatMatch } from '@/types';
 import { inspectTyposquatting } from './typosquat';
+import { LANGUAGE_RULES } from './languages';
 
 interface Rule {
   type: string;
@@ -226,6 +227,9 @@ const rules: Rule[] = [
   },
 ];
 
+// English rules plus the native-language rules from languages.ts.
+const allRules: Rule[] = [...rules, ...LANGUAGE_RULES];
+
 export const MAX_INPUT_LENGTH = 10000;
 
 function collectRuleMatches(text: string, rule: Rule): ThreatMatch[] {
@@ -269,7 +273,7 @@ export function analyzeText(text: string): ScanResult {
 
   const isEmpty = trimmed.length === 0;
 
-  for (const rule of rules) {
+  for (const rule of allRules) {
     const ruleMatches = isEmpty ? [] : collectRuleMatches(trimmed, rule);
     const matched = ruleMatches.length > 0;
     const matchSample = matched ? trimmed.slice(ruleMatches[0].start, ruleMatches[0].end) : '';

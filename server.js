@@ -5,12 +5,21 @@ import express from "express";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
 import morgan from "morgan";
+import dns from "node:dns/promises";
+import net from "node:net";
 
 const app = express();
 
 const PORT = process.env.PORT || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3-flash-preview";
+
+// True when GEMINI_API_KEY is set and is not a placeholder value.
+function hasRealGeminiKey() {
+  if (!GEMINI_API_KEY) return false;
+  const trimmed = GEMINI_API_KEY.trim();
+  return !/^\s*(<set>|your[-_]?key[-_]?here|replace[-_]?me|no[-_]?key|api[-_]?key)\s*$/i.test(trimmed);
+}
 
 // Configure CORS for local development and your Vercel frontend.
 const allowedOrigins = (process.env.FRONTEND_URL || "")
@@ -103,12 +112,7 @@ app.post("/api/analyze", async (req, res) => {
     }
 
     // Ensure that the API key is configured and is not a placeholder.
-    const trimmedKey = GEMINI_API_KEY.trim();
-    const isPlaceholderKey =
-      !GEMINI_API_KEY ||
-      /^\s*<set>\s*$/i.test(trimmedKey) ||
-      /^\s*(your[-_]?key[-_]?here|replace[-_]?me|no[-_]?key|api[-_]?key)\s*$/i.test(trimmedKey);
-    if (isPlaceholderKey) {
+    if (!hasRealGeminiKey()) {
       return res.status(503).json({
         error:
           "Gemini API key is missing or is a placeholder. Copy `.env.example` to `.env` and replace the placeholder with your real Gemini API key.",
@@ -268,12 +272,80 @@ Return exactly one JSON object with these fields:
   }
 });
 
+// ---- Private-address guard for /api/expand -------------------------------
+// The expander fetches a URL chosen by the user. Without a guard, a user could
+// point it at localhost, a cloud metadata service, or the private network.
+function isPrivateIp(address) {
+  if (net.isIPv4(address)) {
+    const [a, b] = address.split(".").map(Number);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      a >= 224
+    );
+  }
+
+  if (net.isIPv6(address)) {
+    const lower = address.toLowerCase();
+    if (lower === "::1" || lower === "::") return true;
+    if (lower.startsWith("fe80") || lower.startsWith("fc") || lower.startsWith("fd")) return true;
+
+    const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (mapped) return isPrivateIp(mapped[1]);
+    return false;
+  }
+
+  return true;
+}
+
+// Resolve the host once and return the exact address to connect to. The caller
+// then connects to this address, so a second DNS answer with a private IP
+// cannot move the request to another target (DNS rebinding).
+async function resolvePublicTarget(parsedUrl) {
+  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+    throw new Error("Only http:// and https:// URLs can be expanded.");
+  }
+
+  const port = parsedUrl.port || (parsedUrl.protocol === "https:" ? "443" : "80");
+  if (port !== "80" && port !== "443") {
+    throw new Error("Only standard web ports (80 and 443) are allowed.");
+  }
+
+  const hostname = parsedUrl.hostname.replace(/^\[|\]$/g, "");
+
+  if (net.isIP(hostname)) {
+    if (isPrivateIp(hostname)) {
+      throw new Error("Private and local addresses are not allowed.");
+    }
+    return { address: hostname, family: net.isIP(hostname) };
+  }
+
+  let records;
+  try {
+    records = await dns.lookup(hostname, { all: true });
+  } catch {
+    throw new Error("Could not resolve the host name.");
+  }
+
+  if (!records.length || records.some((record) => isPrivateIp(record.address))) {
+    throw new Error("Private and local addresses are not allowed.");
+  }
+
+  return records[0];
+}
+
 // POST /api/expand - Follow URL redirects (URL shortener expansion)
 // Accepts: { url: string }
 // Returns: redirect chain with status codes and final destination
 app.post('/api/expand', async (req, res) => {
   try {
-    const input = req.body?.url ?? req.body?.url ?? req.body?.url ?? req.body?.url;
+    const input = req.body?.url;
 
     if (typeof input !== 'string' || !input.trim()) {
       return res.status(400).json({
@@ -297,78 +369,116 @@ app.post('/api/expand', async (req, res) => {
       });
     }
 
+    try {
+      await resolvePublicTarget(parsedUrl);
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
+
     const maxRedirects = 5;
     const redirectChain = [];
     let currentUrl = parsedUrl;
     let step = 0;
-    let isDone = false;
 
-    const fetchStep = async () => {
-      if (step >= maxRedirects || isDone) {
-        return;
-      }
+    // One request, wrapped in a promise so the loop waits for the response
+    // headers. Without this the route answered before any hop was recorded.
+    const requestStep = (target) =>
+      new Promise(async (resolve) => {
+        const httpModule =
+          currentUrl.protocol === "https:" ? (await import("https")).default : (await import("http")).default;
+        const requestOptions = {
+          hostname: target.address,
+          family: target.family,
+          // TLS needs the real name for SNI and for the certificate check.
+          servername: currentUrl.hostname,
+          port: currentUrl.port || (currentUrl.protocol === "https:" ? 443 : 80),
+          path: (currentUrl.pathname + currentUrl.search) || "/",
+          method: "GET",
+          timeout: 10000,
+          headers: {
+            // The site gets its own name, not the IP we connected to.
+            Host: currentUrl.host,
+            "User-Agent": "ScamGuard-Backend/1.0",
+            "Accept": "*/*",
+            "FollowRedirect": "false",
+          },
+        };
+
+        const req = httpModule.request(requestOptions, (response) => {
+          // The body is not needed, only the headers. Drop it so a large page
+          // cannot fill memory.
+          response.resume();
+          response.on("end", () => {
+            resolve({ status: response.statusCode, location: response.headers.location });
+          });
+          response.on("error", (err) => resolve({ error: err.message }));
+        });
+
+        req.on("timeout", () => {
+          req.destroy(new Error("Request timed out"));
+        });
+
+        req.on("error", (err) => resolve({ error: err.message }));
+
+        req.end();
+      });
+
+    while (step < maxRedirects) {
       step++;
 
-      const httpModule = currentUrl.protocol === "https:" ? (await import("https")).default : (await import("http")).default;
-      const requestOptions = {
-        hostname: currentUrl.hostname,
-        port: currentUrl.port || (currentUrl.protocol === "https:" ? 443 : 80),
-        path: currentUrl.pathname + currentUrl.search || "/",
-        method: "GET",
-        timeout: 10000,
-        headers: {
-          "User-Agent": "ScamGuard-Backend/1.0",
-          "Accept": "*/*",
-          "FollowRedirect": "false",
-        },
-      };
-
-      const req = httpModule.request(requestOptions, (response) => {
-        let data = "";
-        response.on("data", (chunk) => { data += chunk; });
-        response.on("end", () => {
-          const redirectUrl = response.headers.location;
-          redirectChain.push({
-            step: step,
-            originalUrl: currentUrl.toString(),
-            status: response.statusCode,
-            redirectedTo: redirectUrl ? new URL(redirectUrl, currentUrl.toString()).toString() : null,
-          });
-
-          if (redirectUrl) {
-            try {
-              const redirectParsed = new URL(redirectUrl, currentUrl.toString());
-              currentUrl = redirectParsed;
-            } catch {
-              isDone = true;
-            }
-          } else {
-            isDone = true;
-          }
-          fetchStep();
-        });
-      });
-
-      req.on("timeout", () => {
-        req.destroy(new Error("Request timed out"));
-      });
-
-      req.on("error", (err) => {
+      // Every hop is resolved and checked again: a public link can redirect to
+      // localhost. The request connects to the checked address, not to a fresh
+      // DNS lookup, so the target cannot change between check and connect.
+      let target;
+      try {
+        target = await resolvePublicTarget(currentUrl);
+      } catch (error) {
         redirectChain.push({
           step: step,
           originalUrl: currentUrl.toString(),
           status: 0,
           redirectedTo: null,
-          error: err.message,
+          error: error.message,
         });
-        isDone = true;
-        fetchStep();
+        break;
+      }
+
+      const outcome = await requestStep(target);
+
+      if (outcome.error) {
+        redirectChain.push({
+          step: step,
+          originalUrl: currentUrl.toString(),
+          status: 0,
+          redirectedTo: null,
+          error: outcome.error,
+        });
+        break;
+      }
+
+      const redirectUrl = outcome.location;
+      let nextUrl = null;
+      if (redirectUrl) {
+        try {
+          const candidate = new URL(redirectUrl, currentUrl.toString());
+          if (candidate.protocol === "http:" || candidate.protocol === "https:") {
+            nextUrl = candidate;
+          }
+        } catch {
+          nextUrl = null;
+        }
+      }
+
+      redirectChain.push({
+        step: step,
+        originalUrl: currentUrl.toString(),
+        status: outcome.status,
+        redirectedTo: nextUrl ? nextUrl.toString() : null,
       });
 
-      req.end();
-    };
-
-    await fetchStep();
+      if (!nextUrl) break;
+      currentUrl = nextUrl;
+    }
 
     const redirectCount = redirectChain.filter((r) => r.redirectedTo !== null).length;
 
@@ -411,9 +521,9 @@ const KNOWN_PHISHING_DOMAINS = [
 // GET /api/phishing-domains - Check if a domain is in the known phishing list
 // Accepts: { domain: string }
 // Returns: { isKnownPhishing: boolean, matchedDomain?: string, allKnown: string[] }
-app.post("/api/phishing-domains", (req, res) => {
+const phishingDomainHandler = (req, res) => {
   try {
-    const input = req.body?.domain ?? req.body?.domain ?? req.body?.domain;
+    const input = req.body?.domain ?? req.query?.domain;
 
     if (typeof input !== "string" || !input.trim()) {
       return res.status(400).json({
@@ -440,14 +550,18 @@ app.post("/api/phishing-domains", (req, res) => {
       message: error.message,
     });
   }
-});
+};
+
+// Read-only lookup, so accept both GET and POST.
+app.get("/api/phishing-domains", phishingDomainHandler);
+app.post("/api/phishing-domains", phishingDomainHandler);
 
 // POST /api/analyze-bulk - Analyze multiple texts at once
 // Accepts: { texts: string[] }
 // Returns: { results: { status, confidence, reason }[] }
 app.post("/api/analyze-bulk", async (req, res) => {
   try {
-    const input = req.body?.texts ?? req.body?.texts ?? req.body?.texts;
+    const input = req.body?.texts;
 
     if (!Array.isArray(input)) {
       return res.status(400).json({
@@ -462,6 +576,15 @@ app.post("/api/analyze-bulk", async (req, res) => {
 
     if (texts.length > 20) {
       return res.status(400).json({ error: "Maximum 20 texts per request." });
+    }
+
+    // The bulk route calls Gemini too, so it needs the same key check as
+    // /api/analyze. Without it every text silently came back as UNKNOWN.
+    if (!hasRealGeminiKey()) {
+      return res.status(503).json({
+        error:
+          "Gemini API key is missing or is a placeholder. Set GEMINI_API_KEY in the backend environment.",
+      });
     }
 
     const results = await Promise.all(

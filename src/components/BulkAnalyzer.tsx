@@ -38,7 +38,9 @@ export default function BulkAnalyzer({ onComplete, placeholder = "Paste multiple
     setResults([]);
 
     try {
-      const response = await fetch("http://localhost:3000/api/analyze-bulk", {
+      // Same-origin relative URL: Vite proxies /api in development and the
+      // deployed app talks to its own backend.
+      const response = await fetch("/api/analyze-bulk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ texts: lines }),
