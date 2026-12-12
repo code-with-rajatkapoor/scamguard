@@ -14,10 +14,12 @@ import { ShieldCheck,
   QrCode,
   Shield,
   FileJson,
+  Share2,
 } from 'lucide-react';
 import { analyzeText, MAX_INPUT_LENGTH } from './lib/detector';
 import { supabase } from './lib/supabase';
 import { csvCell } from './lib/csv';
+import { buildShareText } from './lib/share';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
 import RiskMeter from './components/RiskMeter';
 import IndicatorList from './components/IndicatorList';
@@ -382,12 +384,28 @@ export default function App() {
     [analyzeSource]
   );
 
-  const handleShare = () => {
-    const shareText = `🛡️ ScamGuard Threat Audit Report\n━━━━━━━━━━━━━━━━━━━\n• Threat Level: ${result?.riskLevel} (${result?.riskScore}% Risk Score)\n• Summary: ${result?.summary}\n━━━━━━━━━━━━━━━━━━━\nAnalyzed via ScamGuard Engine.\n🔗 Check it out: https://scamguard-omega.vercel.app`;
+  const handleShare = async () => {
+    if (!result) return;
+    const shareText = buildShareText(result);
 
-    navigator.clipboard.writeText(shareText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 3000);
+    // On a phone this opens the native share sheet, so one tap sends the
+    // warning to WhatsApp, SMS, or any other app the user picks.
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ text: shareText });
+        return;
+      } catch {
+        // The sheet was cancelled or blocked. Fall back to the clipboard.
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch (error) {
+      console.error('Failed to copy the share text:', error);
+    }
   };
 
   const handleExportPdf = async () => {
@@ -805,7 +823,8 @@ export default function App() {
                             </>
                           ) : (
                             <>
-                              <span className="text-base">📋</span> Share threat report
+                              <Share2 className="h-4 w-4 text-indigo-400" />
+                              Share this warning
                             </>
                           )}
                         </button>

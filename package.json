@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "tsx test/detector.test.ts",
-    "test:csv": "tsx test/csv.test.ts"
+    "test:csv": "tsx test/csv.test.ts",
+    "test:share": "tsx test/share.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
