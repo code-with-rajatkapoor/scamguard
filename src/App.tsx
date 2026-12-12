@@ -1292,6 +1292,11 @@ export default function App() {
               ScamGuard provides automated analysis and is not a substitute for professional security advice.
               Always verify suspicious messages through official channels.
             </p>
+            <p className="mt-2">
+              <a href="/top-scams" className="font-medium text-indigo-400 transition-colors hover:text-indigo-300">
+                Top scams this week
+              </a>
+            </p>
           </div>
         </footer>
       </div>

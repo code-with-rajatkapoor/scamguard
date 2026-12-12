@@ -15,6 +15,42 @@ const db = supabase as unknown as SupabaseClient;
 const TABLE = 'scam_reports';
 const STORAGE_PREFIX = 'scamguard:reported:';
 
+export interface RecentReportRow {
+  identifier: string;
+  identifier_kind: string;
+  created_at: string;
+}
+
+/**
+ * Reports since a given time, newest first. One query, and only the three
+ * columns the database lets an anonymous reader see.
+ */
+export async function getRecentReports(since: Date): Promise<RecentReportRow[]> {
+  if (!isSupabaseConfigured) {
+    console.warn('ScamGuard reports: Supabase is not configured, no recent reports loaded.');
+    return [];
+  }
+
+  try {
+    const { data, error } = await db
+      .from(TABLE)
+      .select('identifier, identifier_kind, created_at')
+      .gte('created_at', since.toISOString())
+      .order('created_at', { ascending: false })
+      .limit(500);
+
+    if (error || !data) {
+      console.warn('ScamGuard reports: recent reports query failed:', error?.message ?? 'no data');
+      return [];
+    }
+
+    return data as RecentReportRow[];
+  } catch (error) {
+    console.warn('ScamGuard reports: recent reports query failed:', error);
+    return [];
+  }
+}
+
 export type ReportKind = 'upi' | 'phone';
 
 /**
