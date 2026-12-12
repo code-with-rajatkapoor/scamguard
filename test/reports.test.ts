@@ -3,7 +3,7 @@
 // The shared list only works when every client writes the same value for the
 // same identifier, so we check the exact normalised output.
 
-import { normaliseIdentifier } from '../src/lib/reports';
+import { canSubmitReport, normaliseIdentifier } from '../src/lib/reports';
 import type { ReportKind } from '../src/lib/reports';
 
 interface Case {
@@ -40,7 +40,30 @@ for (const c of cases) {
   }
 }
 
-console.log(`\n${passed}/${cases.length} report cases passed` + (failures.length ? `\n${failures.length} FAILURE(S)` : ''));
+// A fast double click must not send the same report twice. The click handler
+// and the button's disabled state share this guard.
+const guardCases = [
+  { name: 'new identifier is allowed', key: 'rajat@okhdfcbank', reported: {}, pending: {}, expected: true },
+  { name: 'empty key is refused', key: '', reported: {}, pending: {}, expected: false },
+  { name: 'already reported is refused', key: 'rajat@okhdfcbank', reported: { 'rajat@okhdfcbank': true }, pending: {}, expected: false },
+  { name: 'in-flight report is refused', key: 'rajat@okhdfcbank', reported: {}, pending: { 'rajat@okhdfcbank': true }, expected: false },
+];
+
+for (const c of guardCases) {
+  const actual = canSubmitReport(c.key, c.reported, c.pending);
+  const ok = actual === c.expected;
+
+  console.log(`[${ok ? 'PASS' : 'FAIL'}] guard ${c.name.padEnd(28)} -> ${actual}`);
+
+  if (ok) {
+    passed++;
+  } else {
+    failures.push(`guard ${c.name}: expected ${c.expected}, got ${actual}`);
+  }
+}
+
+const total = cases.length + guardCases.length;
+console.log(`\n${passed}/${total} report cases passed` + (failures.length ? `\n${failures.length} FAILURE(S)` : ''));
 if (failures.length) {
   for (const f of failures) console.error('  - ' + f);
   process.exitCode = 1;

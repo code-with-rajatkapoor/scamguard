@@ -687,13 +687,22 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error("Unhandled error:", err);
 
+  if (res.headersSent) {
+    return next(err);
+  }
+
   // Check if the error is already handled
   if (err.type === "entity.too.large") {
     return res.status(413).json({ error: "Request body too large." });
   }
 
-  if (res.headersSent) {
-    return next(err);
+  // A bad request from the client is not a server fault. In particular,
+  // express.json marks malformed JSON with status 400; without this branch the
+  // route answered 500 for a body the client can fix.
+  if (Number.isInteger(err.status) && err.status >= 400 && err.status < 500) {
+    const message =
+      err.type === "entity.parse.failed" ? "Request body is not valid JSON." : err.message;
+    return res.status(err.status).json({ error: message });
   }
 
   res.status(500).json({

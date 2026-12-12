@@ -18,10 +18,11 @@ import { ShieldCheck,
 } from 'lucide-react';
 import { analyzeText, MAX_INPUT_LENGTH } from './lib/detector';
 import { supabase } from './lib/supabase';
-import { csvCell } from './lib/csv';
+import { buildHistoryCsv } from './lib/csv';
 import { buildShareText } from './lib/share';
 import { readShareTarget } from './lib/shareTarget';
 import {
+  canSubmitReport,
   getReportCounts,
   hasReported,
   markReported,
@@ -319,6 +320,7 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [reportCounts, setReportCounts] = useState<Record<string, number>>({});
   const [reportedMap, setReportedMap] = useState<Record<string, boolean>>({});
+  const [reporting, setReporting] = useState<Record<string, boolean>>({});
   const [reportError, setReportError] = useState(false);
   const [lang, setLang] = useState<LangCode>(() => loadLang());
   const resultRef = useRef<HTMLDivElement | null>(null);
@@ -346,6 +348,8 @@ export default function App() {
     setResult(null);
     setSavedToHistory(false);
     setSaveError(false);
+    setAiAnalysis(null);
+    setReportError(false);
     setAnalysisProgress(0);
 
     const resultData = analyzeText(text);
@@ -482,22 +486,31 @@ export default function App() {
 
   const handleReport = async (kind: ReportKind, value: string) => {
     const key = normaliseIdentifier(kind, value);
-    if (!value || reportedMap[key]) return;
+    if (!value || !canSubmitReport(key, reportedMap, reporting)) return;
 
     const confirmed = window.confirm(
       'Send this identifier to the shared report list? Only the UPI ID or number and the scan level are sent.'
     );
     if (!confirmed) return;
 
-    const sent = await submitReport(kind, value, result?.riskLevel ?? null);
-    if (!sent) {
-      setReportError(true);
-      return;
-    }
+    setReporting((prev) => ({ ...prev, [key]: true }));
+    try {
+      const sent = await submitReport(kind, value, result?.riskLevel ?? null);
+      if (!sent) {
+        setReportError(true);
+        return;
+      }
 
-    markReported(kind, value);
-    setReportedMap((prev) => ({ ...prev, [key]: true }));
-    setReportCounts((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
+      markReported(kind, value);
+      setReportedMap((prev) => ({ ...prev, [key]: true }));
+      setReportCounts((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
+    } finally {
+      setReporting((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
   };
 
   const handleLangChange = (next: LangCode) => {
@@ -601,6 +614,8 @@ export default function App() {
   const handleSelectHistory = useCallback((record: ScanRecord) => {
     setInputText(record.input_text);
     setActivePresetId(null);
+    setAiAnalysis(null);
+    setReportError(false);
     const analyzed = analyzeText(record.input_text);
     setResult({
       ...analyzed,
@@ -629,6 +644,7 @@ export default function App() {
     setSaveError(false);
     setActivePresetId(null);
     setAnalyzedAt(null);
+    setAiAnalysis(null);
   }, []);
 
   const handleExample = useCallback((text: string) => {
@@ -643,15 +659,7 @@ export default function App() {
     if (history.length === 0) return;
     setExportingCsv(true);
     try {
-      const headers = ['Timestamp', 'Risk Score', 'Risk Level', 'Indicators', 'Summary'];
-      const rows = history.map((h) => [
-        h.created_at || '',
-        h.risk_score?.toString() || '',
-        h.risk_level || '',
-        `${h.detected_indicators?.length || 0}`,
-        h.summary || '',
-      ]);
-      const csvContent = [headers, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
+      const csvContent = buildHistoryCsv(history);
       const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       const timestamp = new Date().toISOString().slice(0, 19).replace(/[^0-9]/g, '');
@@ -1053,6 +1061,7 @@ export default function App() {
                             const reportKey = normaliseIdentifier(kind, indicator.match ?? '');
                             const count = reportCounts[reportKey] ?? 0;
                             const alreadyReported = reportedMap[reportKey] === true;
+                            const reportPending = reporting[reportKey] === true;
 
                             return (
                             <div
@@ -1076,9 +1085,10 @@ export default function App() {
                                   ) : (
                                     <button
                                       onClick={() => void handleReport(kind, indicator.match ?? '')}
-                                      className="rounded-lg border border-slate-700 px-2 py-1 font-medium text-slate-300 transition-colors hover:border-indigo-500/40 hover:bg-slate-800"
+                                      disabled={reportPending}
+                                      className="rounded-lg border border-slate-700 px-2 py-1 font-medium text-slate-300 transition-colors hover:border-indigo-500/40 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
-                                      {t(lang, 'report_this')}
+                                      {reportPending ? t(lang, 'reporting') : t(lang, 'report_this')}
                                     </button>
                                   )}
                                 </div>
@@ -1173,6 +1183,7 @@ export default function App() {
                   setActivePresetId(null);
                   if (result) {
                     setResult(result);
+                    setAiAnalysis(null);
                     setAnalyzedAt(new Date());
                   }
                 }}
@@ -1189,6 +1200,7 @@ export default function App() {
                     setInputText("");
                     if (results.length > 0) {
                       const firstResult = results[0];
+                      setAiAnalysis(null);
                       setResult({
                         riskScore: firstResult.riskScore,
                         riskLevel: firstResult.riskLevel,

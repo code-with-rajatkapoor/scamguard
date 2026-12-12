@@ -29,6 +29,9 @@ export default defineConfig({
         share_target: {
           action: '/',
           method: 'GET',
+          // Chromium logs a manifest warning when enctype is missing. For GET
+          // the only valid value is the default x-www-form-urlencoded.
+          enctype: 'application/x-www-form-urlencoded',
           params: {
             title: 'share_title',
             text: 'share_text',

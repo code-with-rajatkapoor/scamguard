@@ -164,6 +164,19 @@ export async function getReportCounts(values: string[]): Promise<Map<string, num
   }
 }
 
+/**
+ * One report per identifier, and never a second request while the first is
+ * still in flight. The click handler and the button's disabled state both use
+ * this, so a fast double click cannot send the row twice.
+ */
+export function canSubmitReport(
+  key: string,
+  reported: Record<string, boolean>,
+  pending: Record<string, boolean>
+): boolean {
+  return Boolean(key) && reported[key] !== true && pending[key] !== true;
+}
+
 /** True when this browser already reported the identifier. */
 export function hasReported(kind: ReportKind, value: string): boolean {
   try {

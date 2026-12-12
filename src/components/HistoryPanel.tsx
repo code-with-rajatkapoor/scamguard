@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { History, Trash2, ShieldCheck, AlertTriangle, ShieldAlert, Clock, Download, Loader2 } from 'lucide-react';
 import type { ScanRecord } from '@/types';
+import { buildHistoryCsv } from '@/lib/csv';
 
 interface HistoryPanelProps {
   history: ScanRecord[];
@@ -59,15 +60,7 @@ export default function HistoryPanel({ history, onSelect, onDelete }: HistoryPan
       URL.revokeObjectURL(jsonLink.href);
 
       // Export as CSV
-      const headers = ['Timestamp', 'Risk Score', 'Risk Level', 'Indicators', 'Summary'];
-      const rows = filtered.map((h) => [
-        h.created_at || '',
-        h.risk_score?.toString() || '',
-        h.risk_level || '',
-        `${h.detected_indicators?.length || 0}`,
-        `${h.summary?.replace(/"/g, '""') || ''}"`,
-      ]);
-      const csvContent = [headers, ...rows].map((r) => r.join(',')).join('\n');
+      const csvContent = buildHistoryCsv(filtered);
       const csvBlob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
       const csvLink = document.createElement('a');
       csvLink.href = URL.createObjectURL(csvBlob);
