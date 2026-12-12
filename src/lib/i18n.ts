@@ -28,6 +28,10 @@ export const LANGS: LanguageInfo[] = [
 
 const EN: Record<string, string> = {
   heading: 'Is it a scam or safe?',
+  intro:
+    'Paste any message you are not sure about. In a few seconds it tells you if it looks like a scam, and why.',
+  data_note:
+    'A scan is saved in your history list, and a report stores only the UPI ID or phone number, with no names, accounts or message text.',
   placeholder: 'Paste an email, SMS, WhatsApp message, or any text you think might be a scam...',
   scan_button: 'Analyze Text',
   analyzing: 'Analyzing...',
@@ -74,6 +78,10 @@ const EN: Record<string, string> = {
 
 const HI: Record<string, string> = {
   heading: 'यह घोटाला है या सुरक्षित?',
+  intro:
+    'किसी भी संदेश को यहाँ चिपकाएँ जिस पर आपको संदेह हो। कुछ सेकंड में यह बताता है कि वह घोटाला लगता है या नहीं, और क्यों।',
+  data_note:
+    'स्कैन आपकी इतिहास सूची में सहेजा जाता है, और रिपोर्ट में सिर्फ UPI आईडी या फोन नंबर जाता है — नाम, खाते या संदेश का टेक्स्ट नहीं।',
   placeholder: 'कोई ईमेल, एसएमएस, व्हाट्सऐप संदेश या संदिग्ध टेक्स्ट यहाँ चिपकाएँ...',
   scan_button: 'टेक्स्ट जाँचें',
   analyzing: 'जाँच हो रही है...',
@@ -120,6 +128,10 @@ const HI: Record<string, string> = {
 
 const TA: Record<string, string> = {
   heading: 'இது மோசடியா அல்லது பாதுகாப்பானதா?',
+  intro:
+    'உங்களுக்கு சந்தேகமாக இருக்கும் எந்தச் செய்தியையும் இங்கே ஒட்டவும். சில வினாடிகளில் அது மோசடியாகத் தெரிகிறதா என்றும், ஏன் என்றும் சொல்லும்.',
+  data_note:
+    'ஸ்கேன் உங்கள் வரலாற்றுப் பட்டியலில் சேமிக்கப்படும், புகாரில் UPI ஐடி அல்லது தொலைபேசி எண் மட்டுமே செல்லும் — பெயர், கணக்கு அல்லது செய்தி உரை அல்ல.',
   placeholder: 'மின்னஞ்சல், குறுஞ்செய்தி, வாட்ஸ்அப் செய்தி அல்லது சந்தேகமான உரையை இங்கே ஒட்டவும்...',
   scan_button: 'உரையைப் பரிசோதி',
   analyzing: 'பரிசோதிக்கப்படுகிறது...',
@@ -166,6 +178,10 @@ const TA: Record<string, string> = {
 
 const TE: Record<string, string> = {
   heading: 'ఇది మోసమా లేక సురక్షితమా?',
+  intro:
+    'మీకు అనుమానంగా ఉన్న ఏ సందేశాన్నైనా ఇక్కడ పేస్ట్ చేయండి. కొన్ని సెకన్లలో అది మోసంగా కనిపిస్తుందా, ఎందుకు అని చెబుతుంది.',
+  data_note:
+    'స్కాన్ మీ చరిత్ర జాబితాలో సేవ్ అవుతుంది, రిపోర్ట్‌లో UPI ఐడీ లేదా ఫోన్ నంబర్ మాత్రమే వెళ్తుంది — పేర్లు, ఖాతాలు లేదా సందేశం లేదు.',
   placeholder: 'ఇమెయిల్, ఎస్ఎంఎస్, వాట్సాప్ సందేశం లేదా అనుమానాస్పద వచనాన్ని ఇక్కడ పేస్ట్ చేయండి...',
   scan_button: 'వచనాన్ని విశ్లేషించండి',
   analyzing: 'విశ్లేషిస్తోంది...',
@@ -212,6 +228,10 @@ const TE: Record<string, string> = {
 
 const BN: Record<string, string> = {
   heading: 'এটি প্রতারণা না নিরাপদ?',
+  intro:
+    'আপনার সন্দেহজনক যেকোনো বার্তা এখানে পেস্ট করুন। কয়েক সেকেন্ডে এটি বলবে সেটি প্রতারণা মনে হচ্ছে কি না, এবং কেন।',
+  data_note:
+    'স্ক্যান আপনার ইতিহাস তালিকায় সংরক্ষিত হয়, রিপোর্টে শুধু UPI আইডি বা ফোন নম্বর যায় — নাম, অ্যাকাউন্ট বা বার্তার লেখা নয়।',
   placeholder: 'ইমেল, এসএমএস, হোয়াটসঅ্যাপ বার্তা বা সন্দেহজনক লেখা এখানে পেস্ট করুন...',
   scan_button: 'লেখা যাচাই করুন',
   analyzing: 'যাচাই চলছে...',
@@ -258,6 +278,10 @@ const BN: Record<string, string> = {
 
 const MR: Record<string, string> = {
   heading: 'हा घोटाळा आहे की सुरक्षित?',
+  intro:
+    'तुम्हाला शंका असलेला कोणताही संदेश येथे पेस्ट करा. काही सेकंदात तो घोटाळा वाटतो का आणि का, हे सांगते.',
+  data_note:
+    'स्कॅन तुमच्या इतिहास यादीत साठवला जातो, आणि रिपोर्टमध्ये फक्त UPI आयडी किंवा फोन नंबर जातो — नाव, खाते किंवा संदेशातील मजकूर नाही.',
   placeholder: 'ईमेल, एसएमएस, व्हॉट्सअ‍ॅप संदेश किंवा संशयास्पद मजकूर येथे पेस्ट करा...',
   scan_button: 'मजकूर तपासा',
   analyzing: 'तपासणी सुरू आहे...',

@@ -781,10 +781,7 @@ export default function App() {
                   <h2 className="text-3xl font-bold tracking-tight break-words sm:text-4xl">
                     <span className="text-gradient-primary">{t(lang, 'heading')}</span>
                   </h2>
-                  <p className="mt-2 max-w-xl text-sm text-slate-400 sm:text-base">
-                    Paste any suspicious email, text message, or chat below. Our engine scans for phishing patterns,
-                    urgency tactics, credential theft, typosquatted brand domains, and dozens of other scam indicators.
-                  </p>
+                  <p className="mt-2 max-w-xl text-sm text-slate-400 sm:text-base">{t(lang, 'intro')}</p>
                 </div>
                 <div className="flex shrink-0 items-center rounded-xl bg-slate-900/60 px-3 py-2 text-xs text-slate-400">
                   <span className="whitespace-nowrap">{t(lang, 'paste_run_hint')}</span>
@@ -816,6 +813,8 @@ export default function App() {
                   className="mt-2 h-40 w-full resize-y rounded-xl bg-slate-950/80 px-4 py-3 text-sm text-white placeholder:text-slate-600 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/40 input-glow"
                   maxLength={maxChars}
                 />
+
+                <p className="mt-2 text-xs text-slate-500">{t(lang, 'data_note')}</p>
 
                 {/* Example list: ready-made messages, no separate judging panel */}
                 <div className="relative mt-3">
