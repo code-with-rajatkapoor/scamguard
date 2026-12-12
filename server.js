@@ -7,6 +7,7 @@ import rateLimit from "express-rate-limit";
 import morgan from "morgan";
 import dns from "node:dns/promises";
 import net from "node:net";
+import { pathToFileURL } from "node:url";
 
 const app = express();
 
@@ -54,6 +55,15 @@ const rateLimiter = rateLimit({
   message: { error: "Too many requests, please try again later." },
 });
 
+// Behind Vercel (and any reverse proxy) the client IP is in X-Forwarded-For.
+// Without this line the rate limiter reads the proxy IP for every request, so
+// one busy client would block all users.
+app.set("trust proxy", 1);
+
+// Rate limiting note: the store is in memory. On Vercel each serverless
+// instance keeps its own counter, so the real limit is "100 requests per 15
+// minutes per instance", not a global 100. That is acceptable for this app; a
+// shared limit would need an external store (for example Redis).
 app.use("/api", rateLimiter);
 
 // Request logging (skip health checks)
@@ -692,7 +702,17 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start the server
-app.listen(PORT, () => {
-  console.log(`ScamGuard API running at http://localhost:${PORT}`);
-});
+// Export the app so a serverless entry (api/[...path].js) can use the same
+// routes. Nothing is copied: Vercel and the local server share this one app.
+export default app;
+
+// Start a local listener only when this file is run directly: `node server.js`.
+// An `import` of this file (as the serverless entry does) must not open a port.
+const isDirectRun =
+  process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;
+
+if (isDirectRun) {
+  app.listen(PORT, () => {
+    console.log(`ScamGuard API running at http://localhost:${PORT}`);
+  });
+}
