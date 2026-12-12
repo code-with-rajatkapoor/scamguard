@@ -22,6 +22,14 @@ import { supabase } from './lib/supabase';
 import { csvCell } from './lib/csv';
 import { buildShareText } from './lib/share';
 import { readShareTarget } from './lib/shareTarget';
+import {
+  getReportCounts,
+  hasReported,
+  markReported,
+  normaliseIdentifier,
+  submitReport,
+  type ReportKind,
+} from './lib/reports';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
 import RiskMeter from './components/RiskMeter';
 import IndicatorList from './components/IndicatorList';
@@ -310,6 +318,9 @@ export default function App() {
   const [analysisProgress, setAnalysisProgress] = useState(0);
   const [exportingCsv, setExportingCsv] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [reportCounts, setReportCounts] = useState<Record<string, number>>({});
+  const [reportedMap, setReportedMap] = useState<Record<string, boolean>>({});
+  const [reportError, setReportError] = useState(false);
   const analysisKey = useRef(0);
   const shareHandled = useRef(false);
 
@@ -419,6 +430,67 @@ export default function App() {
       window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
+
+  // Shared report counts for the identifiers in this result. One query.
+  useEffect(() => {
+    const identifiers = (result?.indicators ?? []).filter(
+      (indicator) => indicator.type === 'upi_id' || indicator.type === 'phone_number'
+    );
+
+    if (identifiers.length === 0) {
+      setReportCounts({});
+      setReportedMap({});
+      return;
+    }
+
+    const reported: Record<string, boolean> = {};
+    const values: string[] = [];
+
+    for (const indicator of identifiers) {
+      const kind: ReportKind = indicator.type === 'upi_id' ? 'upi' : 'phone';
+      const value = indicator.match ?? '';
+      if (!value) continue;
+      reported[normaliseIdentifier(kind, value)] = hasReported(kind, value);
+      values.push(value);
+    }
+
+    setReportedMap(reported);
+    setReportError(false);
+
+    let cancelled = false;
+    void getReportCounts(values).then((counts) => {
+      if (cancelled) return;
+      const next: Record<string, number> = {};
+      counts.forEach((count, key) => {
+        next[key] = count;
+      });
+      setReportCounts(next);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [result]);
+
+  const handleReport = async (kind: ReportKind, value: string) => {
+    const key = normaliseIdentifier(kind, value);
+    if (!value || reportedMap[key]) return;
+
+    const confirmed = window.confirm(
+      'Send this identifier to the shared report list? Only the UPI ID or number and the scan level are sent.'
+    );
+    if (!confirmed) return;
+
+    const sent = await submitReport(kind, value, result?.riskLevel ?? null);
+    if (!sent) {
+      setReportError(true);
+      return;
+    }
+
+    markReported(kind, value);
+    setReportedMap((prev) => ({ ...prev, [key]: true }));
+    setReportCounts((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
+  };
 
   const handleInstall = async () => {
     if (!installPrompt) return;
@@ -977,7 +1049,13 @@ export default function App() {
                       <div className="space-y-2">
                         {result.indicators
                           .filter((i) => i.type === 'upi_id' || i.type === 'phone_number')
-                          .map((indicator, index) => (
+                          .map((indicator, index) => {
+                            const kind: ReportKind = indicator.type === 'upi_id' ? 'upi' : 'phone';
+                            const reportKey = normaliseIdentifier(kind, indicator.match ?? '');
+                            const count = reportCounts[reportKey] ?? 0;
+                            const alreadyReported = reportedMap[reportKey] === true;
+
+                            return (
                             <div
                               key={`${indicator.type}-${indicator.match}-${index}`}
                               className="flex items-start gap-3 rounded-xl border border-slate-700/50 bg-slate-900/40 p-3"
@@ -988,10 +1066,31 @@ export default function App() {
                               <div className="min-w-0 flex-1">
                                 <p className="text-sm font-mono break-all text-white">{indicator.match}</p>
                                 <p className="mt-1 text-xs text-slate-400">{indicator.description}</p>
+                                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                                  {count >= 1 && (
+                                    <span className="text-slate-500">Reported {count} times</span>
+                                  )}
+                                  {alreadyReported ? (
+                                    <span className="text-emerald-400">Reported, thank you</span>
+                                  ) : (
+                                    <button
+                                      onClick={() => void handleReport(kind, indicator.match ?? '')}
+                                      className="rounded-lg border border-slate-700 px-2 py-1 font-medium text-slate-300 transition-colors hover:border-indigo-500/40 hover:bg-slate-800"
+                                    >
+                                      Report this
+                                    </button>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          ))}
+                            );
+                          })}
                       </div>
+                      {reportError && (
+                        <p className="mt-2 text-xs text-red-400">
+                          Could not send the report. Please try again later.
+                        </p>
+                      )}
                     </div>
                   )}
 

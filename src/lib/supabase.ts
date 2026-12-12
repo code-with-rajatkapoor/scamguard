@@ -1,7 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// Vite fills import.meta.env in the app. Under plain node (tests) it is
+// undefined, so read it through a guarded lookup instead of crashing.
+const viteEnv =
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
+
+const supabaseUrl = viteEnv.VITE_SUPABASE_URL;
+const supabaseAnonKey = viteEnv.VITE_SUPABASE_ANON_KEY || viteEnv.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 let client = null;
 if (supabaseUrl && supabaseAnonKey) {
@@ -24,6 +29,9 @@ const noopChain = (result: { data: null; error: null }) => {
   };
   return chain;
 };
+
+/** True when a Supabase URL and key are set, so real reads and writes can run. */
+export const isSupabaseConfigured = Boolean(client);
 
 export const supabase = client || {
   from: () => ({
