@@ -11,7 +11,6 @@ import { ShieldCheck,
   FileDown,
   ShieldAlert,
   X,
-  QrCode,
   Shield,
   FileJson,
   Share2,
@@ -36,7 +35,6 @@ import RiskMeter from './components/RiskMeter';
 import IndicatorList from './components/IndicatorList';
 import CategoryBreakdown from './components/CategoryBreakdown';
 import HistoryPanel from './components/HistoryPanel';
-import JudgesDemoPresets from './components/JudgesDemoPresets';
 import { demoPresets, type DemoPreset } from './components/demoPresets';
 import QrScanner from './components/QrScanner';
 import QrUpload from './components/QrUpload';
@@ -323,6 +321,7 @@ export default function App() {
   const [reportedMap, setReportedMap] = useState<Record<string, boolean>>({});
   const [reportError, setReportError] = useState(false);
   const [lang, setLang] = useState<LangCode>(() => loadLang());
+  const resultRef = useRef<HTMLDivElement | null>(null);
   const analysisKey = useRef(0);
   const shareHandled = useRef(false);
 
@@ -415,6 +414,13 @@ export default function App() {
 
     window.history.replaceState({}, '', window.location.pathname);
   }, [analyzeSource]);
+
+  // A phone shows the tools and history first, so bring the verdict up into view.
+  useEffect(() => {
+    if (!result) return;
+    if (!window.matchMedia('(max-width: 639px)').matches) return;
+    resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [result, analyzedAt]);
 
   // Keep the browser's install event so one button can show its prompt.
   useEffect(() => {
@@ -770,16 +776,13 @@ export default function App() {
                     urgency tactics, credential theft, typosquatted brand domains, and dozens of other scam indicators.
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2 rounded-xl bg-slate-900/60 px-3 py-2 text-xs text-slate-400 sm:text-right">
-                  <span className="text-slate-600">Paste &amp;</span>
-                  <span className="text-white">Run scan</span>
+                <div className="flex shrink-0 items-center rounded-xl bg-slate-900/60 px-3 py-2 text-xs text-slate-400">
+                  <span className="whitespace-nowrap">{t(lang, 'paste_run_hint')}</span>
                 </div>
               </div>
 
               {/* Input Card */}
               <div className="glass rounded-2xl p-4 backdrop-blur-sm sm:p-5">
-                <JudgesDemoPresets activeId={activePresetId} disabled={analyzing} onSelect={handleSelectPreset} />
-
                 <div className="mb-2.5 flex items-center justify-between">
                   <label className="text-sm font-semibold text-slate-300">Paste the suspicious message</label>
                   <span className={`text-xs tabular-nums ${charCount > maxChars ? 'text-red-400' : 'text-slate-600'}`}>
@@ -804,7 +807,7 @@ export default function App() {
                   maxLength={maxChars}
                 />
 
-                {/* Example dropdown */}
+                {/* Example list: ready-made messages, no separate judging panel */}
                 <div className="relative mt-3">
                   <button
                     onClick={() => setShowExamples((v) => !v)}
@@ -814,68 +817,44 @@ export default function App() {
                     <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showExamples ? 'rotate-180' : ''}`} />
                   </button>
                   {showExamples && (
-                    <div className="mt-2 grid grid-cols-2 gap-2">
-                      {exampleTexts.map((ex) => {
-                        const Icon = ex.icon;
-                        return (
-                          <button
-                            key={ex.label}
-                            onClick={() => handleExample(ex.text)}
-                            className="flex items-center gap-2 rounded-lg border border-slate-700/50 bg-slate-800/40 px-3 py-2.5 text-left transition-all hover:border-indigo-500/30 hover:bg-slate-800 group card-hover"
-                          >
-                            <Icon className="h-4 w-4 shrink-0 text-slate-500 group-hover:text-indigo-400" />
-                            <span className="text-xs text-slate-400 group-hover:text-white">{ex.label}</span>
-                          </button>
-                        );
-                      })}
+                    <div className="mt-2 space-y-2">
+                      <div className="grid grid-cols-2 gap-2">
+                        {exampleTexts.map((ex) => {
+                          const Icon = ex.icon;
+                          return (
+                            <button
+                              key={ex.label}
+                              onClick={() => handleExample(ex.text)}
+                              className="flex items-center gap-2 rounded-lg border border-slate-700/50 bg-slate-800/40 px-3 py-2.5 text-left transition-all hover:border-indigo-500/30 hover:bg-slate-800 group card-hover"
+                            >
+                              <Icon className="h-4 w-4 shrink-0 text-slate-500 group-hover:text-indigo-400" />
+                              <span className="text-xs text-slate-400 group-hover:text-white">{ex.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {demoPresets.map((preset) => {
+                          const Icon = preset.icon;
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              disabled={analyzing}
+                              onClick={() => {
+                                setShowExamples(false);
+                                handleSelectPreset(preset);
+                              }}
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${preset.accent}${activePresetId === preset.id ? ' ring-2 ring-teal-400/70' : ''}`}
+                            >
+                              <Icon className="h-3.5 w-3.5 shrink-0" />
+                              <span>{preset.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
-                </div>
-              </div>
-
-              {/* Feature Highlights */}
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex items-start gap-3 rounded-xl border border-slate-800/80 bg-slate-900/40 p-4 card-hover">
-                  <div className="rounded-xl bg-indigo-500/10 p-2.5">
-                    <ShieldAlert className="h-5 w-9 text-indigo-400" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-semibold text-white">Fake Screenshot Detection</h4>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Upload screenshots of suspicious messages. OCR extracts text, our engine flags fake, phishing, or scam content instantly.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 rounded-xl border border-slate-800/80 bg-slate-900/40 p-4 card-hover">
-                  <div className="rounded-xl bg-cyan-500/10 p-2.5">
-                    <QrCode className="h-5 w-9 text-cyan-400" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-semibold text-white">QR Scanner &amp; Upload</h4>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Scan QR codes via camera or upload an image file. Recognize encoded content and flag malicious links instantly.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Demo Presets */}
-              <div className="glass rounded-2xl p-4 backdrop-blur-sm">
-                <div className="flex items-center gap-2 mb-3">
-                  <Sparkles className="h-4 w-4 text-indigo-400" />
-                  <h4 className="text-sm font-semibold text-white">One-Click Test Presets</h4>
-                </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  {demoPresets.slice(0, 3).map((preset, idx) => (
-                    <div
-                      key={preset.id}
-                      className="rounded-xl border border-slate-700/30 bg-slate-800/20 p-3 card-hover"
-                      style={{ animationDelay: `${idx * 100}ms` }}
-                    >
-                      <p className="text-xs font-semibold text-white">{preset.label}</p>
-                      <p className="text-xs text-slate-500 mt-1">{preset.text.slice(0, 60)}{preset.text.length > 60 ? '…' : ''}</p>
-                    </div>
-                  ))}
                 </div>
               </div>
 
@@ -912,7 +891,8 @@ export default function App() {
               {/* Results */}
               {result && !analyzing && (
                 <div
-                  className="glass rounded-2xl p-5 backdrop-blur-sm sm:p-6 scale-in"
+                  ref={resultRef}
+                  className="glass rounded-2xl p-5 backdrop-blur-sm sm:p-6 scale-in scroll-mt-4"
                   style={{ animation: 'fadeInUp 0.4s ease-out' }}
                 >
                   {analyzing && analysisProgress > 0 && (
@@ -1152,77 +1132,13 @@ export default function App() {
                   <p className="text-sm text-slate-500 break-words">{t(lang, 'empty_state')}</p>
                 </div>
               )}
-            </div>
-
-            {/* Right: History Sidebar */}
-            <aside className="space-y-4">
-              <HistoryPanel history={history} onSelect={handleSelectHistory} onDelete={handleDeleteHistory} />
-
-              <div className="glass rounded-2xl p-5 backdrop-blur-sm">
-                <h3 className="mb-4 text-sm font-semibold text-white">Your scan history</h3>
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="text-center stat-card">
-                    <p className="text-2xl font-bold text-white">{stats.total}</p>
-                    <p className="mt-1 text-xs text-slate-500">Total scans</p>
-                  </div>
-                  <div className="text-center stat-card">
-                    <p className="text-2xl font-bold text-red-400">{stats.danger}</p>
-                    <p className="mt-1 text-xs text-slate-500">Flagged</p>
-                  </div>
-                  <div className="text-center stat-card">
-                    <p className="text-2xl font-bold text-emerald-400">{stats.safe}</p>
-                    <p className="mt-1 text-xs text-slate-500">Safe</p>
-                  </div>
-                </div>
-                <button
-                  onClick={handleExportCsv}
-                  disabled={history.length === 0 || exportingCsv}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-white transition-all hover:border-indigo-500/40 hover:bg-slate-800 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {exportingCsv ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Preparing CSV...
-                    </>
-                  ) : (
-                    <>
-                      <FileDown className="h-4 w-4 text-indigo-400" />
-                      Export history as CSV
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Analytics Dashboard */}
-              <div className="mb-4">
-                <AnalyticsDashboard history={history} />
-              </div>
-
-              <div className="glass rounded-2xl bg-gradient-to-br from-indigo-500/5 to-cyan-500/5 p-5 backdrop-blur-sm">
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
-                  <Shield className="h-4 w-4 text-indigo-400" />
-                  Stay safe tips
-                </h3>
-                <ul className="space-y-2.5 text-xs text-slate-400">
-                  <li className="flex gap-2">
-                    <span className="text-indigo-400 shrink-0">•</span>
-                    Never share passwords, PINs, or codes with anyone.
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-indigo-400 shrink-0">•</span>
-                    Hover over links to check the real destination before clicking.
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-indigo-400 shrink-0">•</span>
-                    Legitimate organizations never ask for gift cards as payment.
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-indigo-400 shrink-0">•</span>
-                    If it creates urgency, slow down and verify independently.
-                  </li>
-                </ul>
-              </div>
-
+              {/* Extra tools, below the result so the verdict comes first */}
+              <details className="glass rounded-2xl p-4 backdrop-blur-sm sm:p-5">
+                <summary className="cursor-pointer text-sm font-semibold text-white">
+                  {t(lang, 'more_tools')}
+                </summary>
+                <p className="mt-1 text-xs text-slate-500">{t(lang, 'more_tools_hint')}</p>
+                <div className="mt-4 space-y-3">
               <QrScanner
                 onScan={(content) => {
                   setInputText(content);
@@ -1299,6 +1215,79 @@ export default function App() {
                   }}
                 />
               </div>
+                </div>
+              </details>
+            </div>
+
+            {/* Right: History Sidebar */}
+            <aside className="space-y-4">
+              <HistoryPanel history={history} onSelect={handleSelectHistory} onDelete={handleDeleteHistory} />
+
+              <div className="glass rounded-2xl p-5 backdrop-blur-sm">
+                <h3 className="mb-4 text-sm font-semibold text-white">Your scan history</h3>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="text-center stat-card">
+                    <p className="text-2xl font-bold text-white">{stats.total}</p>
+                    <p className="mt-1 text-xs text-slate-500">Total scans</p>
+                  </div>
+                  <div className="text-center stat-card">
+                    <p className="text-2xl font-bold text-red-400">{stats.danger}</p>
+                    <p className="mt-1 text-xs text-slate-500">Flagged</p>
+                  </div>
+                  <div className="text-center stat-card">
+                    <p className="text-2xl font-bold text-emerald-400">{stats.safe}</p>
+                    <p className="mt-1 text-xs text-slate-500">Safe</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleExportCsv}
+                  disabled={history.length === 0 || exportingCsv}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-white transition-all hover:border-indigo-500/40 hover:bg-slate-800 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {exportingCsv ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Preparing CSV...
+                    </>
+                  ) : (
+                    <>
+                      <FileDown className="h-4 w-4 text-indigo-400" />
+                      Export history as CSV
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Analytics Dashboard */}
+              <div className="mb-4">
+                <AnalyticsDashboard history={history} />
+              </div>
+
+              <div className="glass rounded-2xl bg-gradient-to-br from-indigo-500/5 to-cyan-500/5 p-5 backdrop-blur-sm">
+                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
+                  <Shield className="h-4 w-4 text-indigo-400" />
+                  Stay safe tips
+                </h3>
+                <ul className="space-y-2.5 text-xs text-slate-400">
+                  <li className="flex gap-2">
+                    <span className="text-indigo-400 shrink-0">•</span>
+                    Never share passwords, PINs, or codes with anyone.
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-indigo-400 shrink-0">•</span>
+                    Hover over links to check the real destination before clicking.
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-indigo-400 shrink-0">•</span>
+                    Legitimate organizations never ask for gift cards as payment.
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-indigo-400 shrink-0">•</span>
+                    If it creates urgency, slow down and verify independently.
+                  </li>
+                </ul>
+              </div>
+
             </aside>
           </div>
         </main>
