@@ -969,6 +969,32 @@ export default function App() {
                     <IndicatorList indicators={result.indicators} />
                   </div>
 
+                  {result.indicators.some((i) => i.type === 'upi_id' || i.type === 'phone_number') && (
+                    <div className="border-t border-slate-800 pt-5">
+                      <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">
+                        UPI IDs and phone numbers found
+                      </h4>
+                      <div className="space-y-2">
+                        {result.indicators
+                          .filter((i) => i.type === 'upi_id' || i.type === 'phone_number')
+                          .map((indicator, index) => (
+                            <div
+                              key={`${indicator.type}-${indicator.match}-${index}`}
+                              className="flex items-start gap-3 rounded-xl border border-slate-700/50 bg-slate-900/40 p-3"
+                            >
+                              <span className="inline-flex shrink-0 items-center rounded-full bg-amber-400/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-300">
+                                {indicator.type === 'upi_id' ? 'UPI ID' : 'Phone'}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-mono break-all text-white">{indicator.match}</p>
+                                <p className="mt-1 text-xs text-slate-400">{indicator.description}</p>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
                   {result.indicators.some((i) => i.type === 'typosquatting') && (
                     <div className="border-t border-slate-800 pt-5">
                       <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">

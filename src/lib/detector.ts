@@ -1,6 +1,7 @@
 import type { DetectedIndicator, RiskLevel, ScanResult, ThreatMatch } from '@/types';
 import { inspectTyposquatting } from './typosquat';
 import { LANGUAGE_RULES } from './languages';
+import { findPhoneNumbers, findUpiIds, rateIdentifier } from './identifiers';
 
 interface Rule {
   type: string;
@@ -230,6 +231,60 @@ const rules: Rule[] = [
 // English rules plus the native-language rules from languages.ts.
 const allRules: Rule[] = [...rules, ...LANGUAGE_RULES];
 
+const IDENTIFIER_CATEGORY = 'Payment Identifiers';
+
+// Modest on purpose: an identifier adds to the score but never decides it.
+const IDENTIFIER_WEIGHT_MAX = 12;
+
+function identifierWeight(score: number): number {
+  return Math.min(8, Math.max(1, Math.round(score / 10)));
+}
+
+function severityFor(score: number): DetectedIndicator['severity'] {
+  if (score >= 45) return 'high';
+  if (score >= 25) return 'medium';
+  return 'low';
+}
+
+/** One rule hit per UPI ID or phone number found in the text. */
+function collectIdentifiers(text: string): {
+  indicators: DetectedIndicator[];
+  matches: ThreatMatch[];
+  weight: number;
+} {
+  const found = [...findUpiIds(text), ...findPhoneNumbers(text)].sort((a, b) => a.start - b.start);
+  const indicators: DetectedIndicator[] = [];
+  const matches: ThreatMatch[] = [];
+  let weight = 0;
+
+  for (const identifier of found) {
+    const verdict = rateIdentifier(identifier.kind, identifier.value);
+    const label = identifier.kind === 'upi' ? 'UPI ID found' : 'Phone number found';
+    const description = verdict.reasons.join('; ');
+    const severity = severityFor(verdict.score);
+
+    indicators.push({
+      type: identifier.kind === 'upi' ? 'upi_id' : 'phone_number',
+      label,
+      description,
+      severity,
+      match: identifier.value,
+    });
+
+    matches.push({
+      start: identifier.start,
+      end: identifier.end,
+      label,
+      severity,
+      description,
+    });
+
+    weight += identifierWeight(verdict.score);
+  }
+
+  return { indicators, matches, weight: Math.min(IDENTIFIER_WEIGHT_MAX, weight) };
+}
+
 export const MAX_INPUT_LENGTH = 10000;
 
 function collectRuleMatches(text: string, rule: Rule): ThreatMatch[] {
@@ -302,6 +357,16 @@ export function analyzeText(text: string): ScanResult {
       matches.push(...typosquat.matches);
       rawScore += typosquat.weight;
       categoryScores[typosquat.category] = (categoryScores[typosquat.category] || 0) + typosquat.weight;
+    }
+
+    // UPI IDs and phone numbers: the details a scammer needs to take money.
+    const identifiers = collectIdentifiers(trimmed);
+    if (identifiers.indicators.length > 0) {
+      indicators.push(...identifiers.indicators);
+      matches.push(...identifiers.matches);
+      rawScore += identifiers.weight;
+      categoryScores[IDENTIFIER_CATEGORY] =
+        (categoryScores[IDENTIFIER_CATEGORY] || 0) + identifiers.weight;
     }
   }
 

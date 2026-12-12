@@ -67,6 +67,11 @@ const BRANDS: BrandProfile[] = [
   { name: 'Yono', keywords: ['yono'], officialHosts: ['yono.sbi', 'yonobusiness.sbi', 'yononet.sbi'] },
 ];
 
+/** Brand keywords from the list above, for other checks that need them. */
+export const TYPOSQUAT_BRAND_KEYWORDS: string[] = [
+  ...new Set(BRANDS.flatMap((brand) => brand.keywords)),
+];
+
 const URL_OR_DOMAIN =
   /(?:https?:\/\/)?(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:xyz|top|site|tk|online|club|com|net|org|in|co|io|info|biz|app|me|us|uk|edu|gov|cc)(?:\.[a-z]{2,})?(?:\/[^\s<>"'()]+)*/gi;
 
