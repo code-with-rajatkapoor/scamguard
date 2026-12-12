@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RiskLevel } from '@/types';
+import { t, type LangCode } from '@/lib/i18n';
 
 interface RiskMeterProps {
   score: number;
   level: RiskLevel;
+  lang?: LangCode;
 }
 
 const levelConfig: Record<RiskLevel, { label: string; color: string; ringColor: string; bgColor: string; textColor: string }> = {
@@ -30,7 +32,7 @@ const levelConfig: Record<RiskLevel, { label: string; color: string; ringColor: 
   },
 };
 
-export default function RiskMeter({ score, level }: RiskMeterProps) {
+export default function RiskMeter({ score, level, lang = 'en' }: RiskMeterProps) {
   const [animatedScore, setAnimatedScore] = useState(0);
   const [pulse, setPulse] = useState(false);
   const animatedScoreRef = useRef(animatedScore);
@@ -99,14 +101,14 @@ export default function RiskMeter({ score, level }: RiskMeterProps) {
           <span className={`text-5xl font-bold tabular-nums text-white ${pulse ? 'animate-pulse' : ''}`}>
             {animatedScore}
           </span>
-          <span className="text-sm font-medium text-slate-400 mt-1">Risk Score</span>
+          <span className="text-sm font-medium text-slate-400 mt-1">{t(lang, 'risk_score')}</span>
         </div>
       </div>
       <div
         className={`mt-4 px-6 py-2 rounded-full text-sm font-bold uppercase tracking-wider ${config.bgColor} bg-opacity-20 ${config.textColor}`}
         style={{ border: `1px solid ${config.color}40` }}
       >
-        {config.label}
+        {t(lang, level === 'safe' ? 'level_safe' : level === 'caution' ? 'level_caution' : 'level_danger')}
       </div>
     </div>
   );

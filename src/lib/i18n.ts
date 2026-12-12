@@ -1,0 +1,339 @@
+// UI strings for the result view, in six languages.
+//
+// Scope: only text that already exists in the app. The user's own pasted
+// message is never translated, and the detector's language rules in
+// languages.ts are not touched.
+//
+// Native script only. The only Latin letters allowed inside a non-English
+// string are the brand and protocol names ScamGuard, UPI and SMS.
+
+export type LangCode = 'en' | 'hi' | 'ta' | 'te' | 'bn' | 'mr';
+
+export interface LanguageInfo {
+  code: LangCode;
+  /** The name in its own script. */
+  native: string;
+  /** The name in English. */
+  english: string;
+}
+
+export const LANGS: LanguageInfo[] = [
+  { code: 'en', native: 'English', english: 'English' },
+  { code: 'hi', native: 'हिन्दी', english: 'Hindi' },
+  { code: 'ta', native: 'தமிழ்', english: 'Tamil' },
+  { code: 'te', native: 'తెలుగు', english: 'Telugu' },
+  { code: 'bn', native: 'বাংলা', english: 'Bengali' },
+  { code: 'mr', native: 'मराठी', english: 'Marathi' },
+];
+
+const EN: Record<string, string> = {
+  heading: 'Is it a scam or safe?',
+  placeholder: 'Paste an email, SMS, WhatsApp message, or any text you think might be a scam...',
+  scan_button: 'Analyze Text',
+  analyzing: 'Analyzing...',
+  level_safe: 'Safe',
+  level_caution: 'Caution',
+  level_danger: 'Danger',
+  risk_score: 'Risk Score',
+  why: 'Why',
+  why_this_score: 'Why this score',
+  reasons: 'Reasons',
+  highlighted: 'Highlighted phrases',
+  identifiers_heading: 'UPI IDs and phone numbers found',
+  report_this: 'Report this',
+  reported_times: 'Reported # times',
+  reported_thanks: 'Reported, thank you',
+  share_warning: 'Share this warning',
+  copied: 'Copied',
+  check_message: 'Check a message',
+  check_message_free: 'Check a message free',
+  top_scams: 'Top scams this week',
+  empty_state: 'Paste a message above and hit Analyze Text to see the results here.',
+  rule_urgency: 'It creates false urgency so you act before you think.',
+  rule_threat: 'It uses threats or fear to pressure you.',
+  rule_money_request: 'It asks you to send money or buy gift cards.',
+  rule_credential_harvest: 'It asks for a password, PIN or OTP.',
+  rule_impersonation: 'It uses the name of a bank or a company that it is not.',
+  rule_suspicious_link: 'It contains a shortened or suspicious link.',
+  rule_personal_info: 'It asks for personal information.',
+  rule_too_good: 'It promises a reward that is too good to be true.',
+  rule_impersonal_greeting: 'It greets you without your name.',
+  rule_poor_grammar: 'The wording or punctuation is unusual.',
+  rule_spoofed_contact: 'The contact number or address does not match the sender it claims.',
+  rule_romance_scam: 'It builds an emotional bond in order to ask for money.',
+  rule_subscription_scam: 'It reports a fake problem with an order or a subscription.',
+  rule_investment_scam: 'It promises quick profit from crypto or an investment.',
+  rule_job_scam: 'It offers a job that does not exist.',
+  rule_typosquatting: 'It uses a fake web address that looks like a real brand.',
+};
+
+const HI: Record<string, string> = {
+  heading: 'यह घोटाला है या सुरक्षित?',
+  placeholder: 'कोई ईमेल, एसएमएस, व्हाट्सऐप संदेश या संदिग्ध टेक्स्ट यहाँ चिपकाएँ...',
+  scan_button: 'टेक्स्ट जाँचें',
+  analyzing: 'जाँच हो रही है...',
+  level_safe: 'सुरक्षित',
+  level_caution: 'सावधान',
+  level_danger: 'खतरा',
+  risk_score: 'जोखिम स्कोर',
+  why: 'कारण',
+  why_this_score: 'यह स्कोर क्यों',
+  reasons: 'कारण',
+  highlighted: 'चिह्नित वाक्यांश',
+  identifiers_heading: 'मिले UPI आईडी और फोन नंबर',
+  report_this: 'रिपोर्ट करें',
+  reported_times: '# बार रिपोर्ट किया गया',
+  reported_thanks: 'रिपोर्ट हो गया, धन्यवाद',
+  share_warning: 'यह चेतावनी साझा करें',
+  copied: 'कॉपी हो गया',
+  check_message: 'संदेश जाँचें',
+  check_message_free: 'कोई भी संदेश मुफ्त जाँचें',
+  top_scams: 'इस हफ्ते के टॉप घोटाले',
+  empty_state: 'ऊपर एक संदेश चिपकाएँ और परिणाम देखने के लिए टेक्स्ट जाँचें दबाएँ।',
+  rule_urgency: 'यह झूठी जल्दबाज़ी बनाता है ताकि आप सोचने से पहले काम कर दें।',
+  rule_threat: 'यह डर या धमकी देकर दबाव डालता है।',
+  rule_money_request: 'यह पैसे भेजने या गिफ्ट कार्ड खरीदने को कहता है।',
+  rule_credential_harvest: 'यह पासवर्ड, पिन या ओटीपी माँगता है।',
+  rule_impersonation: 'यह किसी बैंक या कंपनी का झूठा नाम इस्तेमाल करता है।',
+  rule_suspicious_link: 'इसमें छोटा या संदिग्ध लिंक है।',
+  rule_personal_info: 'यह निजी जानकारी माँगता है।',
+  rule_too_good: 'यह ऐसा इनाम देने का वादा करता है जो सच नहीं हो सकता।',
+  rule_impersonal_greeting: 'यह आपका नाम लिए बिना सामान्य संबोधन करता है।',
+  rule_poor_grammar: 'वाक्य या विराम चिह्न सामान्य नहीं हैं।',
+  rule_spoofed_contact: 'दिया गया नंबर या पता उस भेजने वाले से मेल नहीं खाता जिसका दावा है।',
+  rule_romance_scam: 'यह पैसे माँगने के लिए भावनात्मक जुड़ाव बनाता है।',
+  rule_subscription_scam: 'यह ऑर्डर या सदस्यता में झूठी समस्या बताता है।',
+  rule_investment_scam: 'यह क्रिप्टो या निवेश में जल्दी मुनाफे का वादा करता है।',
+  rule_job_scam: 'यह ऐसी नौकरी देने का वादा करता है जो है ही नहीं।',
+  rule_typosquatting: 'यह असली ब्रांड जैसा दिखने वाला नकली पता इस्तेमाल करता है।',
+};
+
+const TA: Record<string, string> = {
+  heading: 'இது மோசடியா அல்லது பாதுகாப்பானதா?',
+  placeholder: 'மின்னஞ்சல், குறுஞ்செய்தி, வாட்ஸ்அப் செய்தி அல்லது சந்தேகமான உரையை இங்கே ஒட்டவும்...',
+  scan_button: 'உரையைப் பரிசோதி',
+  analyzing: 'பரிசோதிக்கப்படுகிறது...',
+  level_safe: 'பாதுகாப்பானது',
+  level_caution: 'எச்சரிக்கை',
+  level_danger: 'ஆபத்து',
+  risk_score: 'ஆபத்து மதிப்பெண்',
+  why: 'காரணம்',
+  why_this_score: 'இந்த மதிப்பெண் ஏன்',
+  reasons: 'காரணங்கள்',
+  highlighted: 'குறிக்கப்பட்ட சொற்றொடர்கள்',
+  identifiers_heading: 'கிடைத்த UPI ஐடி மற்றும் தொலைபேசி எண்கள்',
+  report_this: 'புகார் அளிக்க',
+  reported_times: '# முறை புகார் அளிக்கப்பட்டது',
+  reported_thanks: 'புகார் பதிவானது, நன்றி',
+  share_warning: 'இந்த எச்சரிக்கையைப் பகிருங்கள்',
+  copied: 'நகலெடுக்கப்பட்டது',
+  check_message: 'செய்தியைச் சரிபார்க்கவும்',
+  check_message_free: 'எந்தச் செய்தியையும் இலவசமாகச் சரிபார்க்கவும்',
+  top_scams: 'இந்த வாரம் அதிகப் புகார் பெற்ற மோசடிகள்',
+  empty_state: 'மேலே ஒரு செய்தியை ஒட்டி, முடிவுகளைக் காண உரையைப் பரிசோதி என்பதை அழுத்தவும்.',
+  rule_urgency: 'நீங்கள் சிந்திக்கும் முன் செயல்படுத்தப் பொய்யான அவசரம் உருவாக்கப்படுகிறது.',
+  rule_threat: 'மிரட்டல் அல்லது பயத்தால் அழுத்தம் கொடுக்கப்படுகிறது.',
+  rule_money_request: 'பணம் அனுப்பவோ பரிசு அட்டை வாங்கவோ கேட்கப்படுகிறது.',
+  rule_credential_harvest: 'கடவுச்சொல், பின் அல்லது ஒடிபி கேட்கப்படுகிறது.',
+  rule_impersonation: 'இது தான் இல்லாத வங்கி அல்லது நிறுவனத்தின் பெயரைப் பயன்படுத்துகிறது.',
+  rule_suspicious_link: 'இதில் சுருக்கப்பட்ட அல்லது சந்தேகமான இணைப்பு உள்ளது.',
+  rule_personal_info: 'தனிப்பட்ட தகவல் கேட்கப்படுகிறது.',
+  rule_too_good: 'நம்ப முடியாத அளவுக்கு நல்ல பரிசு வாக்குறுதி அளிக்கப்படுகிறது.',
+  rule_impersonal_greeting: 'உங்கள் பெயரைக் குறிப்பிடாமல் பொதுவாக வாழ்த்துகிறது.',
+  rule_poor_grammar: 'வாக்கிய அமைப்பு அல்லது நிறுத்தற்குறிகள் வழக்கத்திற்கு மாறானவை.',
+  rule_spoofed_contact: 'கொடுக்கப்பட்ட எண் அல்லது முகவரி அது சொல்லும் அனுப்புநருடன் பொருந்தவில்லை.',
+  rule_romance_scam: 'பணம் கேட்க உணர்வுபூர்வமான தொடர்பை உருவாக்குகிறது.',
+  rule_subscription_scam: 'ஆர்டர் அல்லது சந்தாவில் பொய்யான பிரச்சினை கூறப்படுகிறது.',
+  rule_investment_scam: 'கிரிப்டோ அல்லது முதலீட்டில் விரைவு லாபம் வாக்குறுதி அளிக்கப்படுகிறது.',
+  rule_job_scam: 'இல்லாத வேலையை வழங்குவதாகக் கூறுகிறது.',
+  rule_typosquatting: 'உண்மையான பிராண்டைப் போலத் தோன்றும் போலி இணைய முகவரி பயன்படுத்தப்படுகிறது.',
+};
+
+const TE: Record<string, string> = {
+  heading: 'ఇది మోసమా లేక సురక్షితమా?',
+  placeholder: 'ఇమెయిల్, ఎస్ఎంఎస్, వాట్సాప్ సందేశం లేదా అనుమానాస్పద వచనాన్ని ఇక్కడ పేస్ట్ చేయండి...',
+  scan_button: 'వచనాన్ని విశ్లేషించండి',
+  analyzing: 'విశ్లేషిస్తోంది...',
+  level_safe: 'సురక్షితం',
+  level_caution: 'జాగ్రత్త',
+  level_danger: 'ప్రమాదం',
+  risk_score: 'ప్రమాద స్కోరు',
+  why: 'కారణం',
+  why_this_score: 'ఈ స్కోరు ఎందుకు',
+  reasons: 'కారణాలు',
+  highlighted: 'గుర్తించిన పదబంధాలు',
+  identifiers_heading: 'కనుగొన్న UPI ఐడీలు మరియు ఫోన్ నంబర్లు',
+  report_this: 'నివేదించండి',
+  reported_times: '# సార్లు నివేదించబడింది',
+  reported_thanks: 'నివేదించబడింది, ధన్యవాదాలు',
+  share_warning: 'ఈ హెచ్చరికను పంచుకోండి',
+  copied: 'కాపీ అయింది',
+  check_message: 'సందేశాన్ని తనిఖీ చేయండి',
+  check_message_free: 'ఏ సందేశాన్నైనా ఉచితంగా తనిఖీ చేయండి',
+  top_scams: 'ఈ వారం ఎక్కువ నివేదికలు వచ్చిన మోసాలు',
+  empty_state: 'పైన ఒక సందేశాన్ని పేస్ట్ చేసి, ఫలితాలు చూడటానికి వచనాన్ని విశ్లేషించండి నొక్కండి.',
+  rule_urgency: 'మీరు ఆలోచించకముందే చర్య తీసుకునేలా తప్పుడు ఆతురత సృష్టించబడుతుంది.',
+  rule_threat: 'బెదిరింపు లేదా భయంతో ఒత్తిడి చేయబడుతుంది.',
+  rule_money_request: 'డబ్బు పంపమని లేదా గిఫ్ట్ కార్డ్ కొనమని అడుగుతుంది.',
+  rule_credential_harvest: 'పాస్‌వర్డ్, పిన్ లేదా ఓటీపీ అడుగుతుంది.',
+  rule_impersonation: 'తాను కాని బ్యాంకు లేదా కంపెనీ పేరును ఉపయోగిస్తుంది.',
+  rule_suspicious_link: 'ఇందులో చిన్నగా చేసిన లేదా అనుమానాస్పద లింక్ ఉంది.',
+  rule_personal_info: 'వ్యక్తిగత సమాచారం అడుగుతుంది.',
+  rule_too_good: 'నమ్మలేనంత మంచి బహుమతి వాగ్దానం చేస్తుంది.',
+  rule_impersonal_greeting: 'మీ పేరు లేకుండా సాధారణంగా పలకరిస్తుంది.',
+  rule_poor_grammar: 'వాక్య నిర్మాణం లేదా విరామ చిహ్నాలు అసాధారణంగా ఉన్నాయి.',
+  rule_spoofed_contact: 'ఇచ్చిన నంబర్ లేదా చిరునామా అది చెప్పే పంపినవారితో సరిపోలడం లేదు.',
+  rule_romance_scam: 'డబ్బు అడగడానికి భావోద్వేగ బంధాన్ని నిర్మిస్తుంది.',
+  rule_subscription_scam: 'ఆర్డర్ లేదా సబ్‌స్క్రిప్షన్‌లో తప్పుడు సమస్యను చెబుతుంది.',
+  rule_investment_scam: 'క్రిప్టో లేదా పెట్టుబడిలో త్వరిత లాభాన్ని వాగ్దానం చేస్తుంది.',
+  rule_job_scam: 'లేని ఉద్యోగాన్ని ఇస్తామని చెబుతుంది.',
+  rule_typosquatting: 'నిజమైన బ్రాండ్‌లా కనిపించే నకిలీ చిరునామాను ఉపయోగిస్తుంది.',
+};
+
+const BN: Record<string, string> = {
+  heading: 'এটি প্রতারণা না নিরাপদ?',
+  placeholder: 'ইমেল, এসএমএস, হোয়াটসঅ্যাপ বার্তা বা সন্দেহজনক লেখা এখানে পেস্ট করুন...',
+  scan_button: 'লেখা যাচাই করুন',
+  analyzing: 'যাচাই চলছে...',
+  level_safe: 'নিরাপদ',
+  level_caution: 'সতর্কতা',
+  level_danger: 'বিপদ',
+  risk_score: 'ঝুঁকির স্কোর',
+  why: 'কারণ',
+  why_this_score: 'এই স্কোর কেন',
+  reasons: 'কারণ',
+  highlighted: 'চিহ্নিত বাক্যাংশ',
+  identifiers_heading: 'পাওয়া UPI আইডি ও ফোন নম্বর',
+  report_this: 'রিপোর্ট করুন',
+  reported_times: '# বার রিপোর্ট হয়েছে',
+  reported_thanks: 'রিপোর্ট হয়েছে, ধন্যবাদ',
+  share_warning: 'এই সতর্কতা শেয়ার করুন',
+  copied: 'কপি হয়েছে',
+  check_message: 'বার্তা যাচাই করুন',
+  check_message_free: 'যেকোনো বার্তা বিনামূল্যে যাচাই করুন',
+  top_scams: 'এই সপ্তাহে সবচেয়ে বেশি রিপোর্ট হওয়া প্রতারণা',
+  empty_state: 'উপরে একটি বার্তা পেস্ট করে ফলাফল দেখতে লেখা যাচাই করুন চাপুন।',
+  rule_urgency: 'আপনি ভাবার আগেই কাজ করার জন্য মিথ্যা তাড়াহুড়ো তৈরি করা হয়।',
+  rule_threat: 'ভয় বা হুমকি দিয়ে চাপ দেওয়া হয়।',
+  rule_money_request: 'টাকা পাঠাতে বা গিফট কার্ড কিনতে বলা হয়।',
+  rule_credential_harvest: 'পাসওয়ার্ড, পিন বা ওটিপি চাওয়া হয়।',
+  rule_impersonation: 'যে ব্যাংক বা কোম্পানি নয়, তার নাম ব্যবহার করা হয়।',
+  rule_suspicious_link: 'এতে ছোট বা সন্দেহজনক লিংক আছে।',
+  rule_personal_info: 'ব্যক্তিগত তথ্য চাওয়া হয়।',
+  rule_too_good: 'অবিশ্বাস্য ভালো পুরস্কারের প্রতিশ্রুতি দেওয়া হয়।',
+  rule_impersonal_greeting: 'আপনার নাম ছাড়া সাধারণভাবে সম্বোধন করা হয়।',
+  rule_poor_grammar: 'বাক্য গঠন বা যতিচিহ্ন স্বাভাবিক নয়।',
+  rule_spoofed_contact: 'দেওয়া নম্বর বা ঠিকানা যে প্রেরকের কথা বলা হচ্ছে তার সঙ্গে মেলে না।',
+  rule_romance_scam: 'টাকা চাওয়ার জন্য আবেগের সম্পর্ক তৈরি করা হয়।',
+  rule_subscription_scam: 'অর্ডার বা সাবস্ক্রিপশনে ভুয়া সমস্যার কথা বলা হয়।',
+  rule_investment_scam: 'ক্রিপ্টো বা বিনিয়োগে দ্রুত লাভের প্রতিশ্রুতি দেওয়া হয়।',
+  rule_job_scam: 'যে চাকরি নেই, এমন চাকরির প্রস্তাব দেওয়া হয়।',
+  rule_typosquatting: 'আসল ব্র্যান্ডের মতো দেখতে নকল ঠিকানা ব্যবহার করা হয়।',
+};
+
+const MR: Record<string, string> = {
+  heading: 'हा घोटाळा आहे की सुरक्षित?',
+  placeholder: 'ईमेल, एसएमएस, व्हॉट्सअ‍ॅप संदेश किंवा संशयास्पद मजकूर येथे पेस्ट करा...',
+  scan_button: 'मजकूर तपासा',
+  analyzing: 'तपासणी सुरू आहे...',
+  level_safe: 'सुरक्षित',
+  level_caution: 'सावधान',
+  level_danger: 'धोका',
+  risk_score: 'जोखीम स्कोअर',
+  why: 'कारण',
+  why_this_score: 'हा स्कोअर का',
+  reasons: 'कारणे',
+  highlighted: 'चिन्हांकित वाक्ये',
+  identifiers_heading: 'सापडलेले UPI आयडी आणि फोन नंबर',
+  report_this: 'रिपोर्ट करा',
+  reported_times: '# वेळा रिपोर्ट केले',
+  reported_thanks: 'रिपोर्ट झाले, धन्यवाद',
+  share_warning: 'ही चेतावणी शेअर करा',
+  copied: 'कॉपी झाले',
+  check_message: 'संदेश तपासा',
+  check_message_free: 'कोणताही संदेश मोफत तपासा',
+  top_scams: 'या आठवड्यातील सर्वाधिक रिपोर्ट झालेले घोटाळे',
+  empty_state: 'वर एक संदेश पेस्ट करा आणि निकाल पाहण्यासाठी मजकूर तपासा दाबा.',
+  rule_urgency: 'तुम्ही विचार करण्याआधी कृती करावी म्हणून खोटी घाई निर्माण केली जाते.',
+  rule_threat: 'भीती किंवा धमकी देऊन दबाव टाकला जातो.',
+  rule_money_request: 'पैसे पाठवण्यास किंवा गिफ्ट कार्ड खरेदी करण्यास सांगितले जाते.',
+  rule_credential_harvest: 'पासवर्ड, पिन किंवा ओटीपी मागितला जातो.',
+  rule_impersonation: 'जे बँक किंवा कंपनी नाही, तिचे नाव वापरले जाते.',
+  rule_suspicious_link: 'यात लहान किंवा संशयास्पद लिंक आहे.',
+  rule_personal_info: 'वैयक्तिक माहिती मागितली जाते.',
+  rule_too_good: 'पटणार नाही असे चांगले बक्षीस देण्याचे आश्वासन दिले जाते.',
+  rule_impersonal_greeting: 'तुमचे नाव न घेता सामान्य अभिवादन केले जाते.',
+  rule_poor_grammar: 'वाक्यरचना किंवा विरामचिन्हे नेहमीची नाहीत.',
+  rule_spoofed_contact: 'दिलेला क्रमांक किंवा पत्ता तो ज्या पाठवणाऱ्याचा दावा करतो त्याच्याशी जुळत नाही.',
+  rule_romance_scam: 'पैसे मागण्यासाठी भावनिक ओढ निर्माण केली जाते.',
+  rule_subscription_scam: 'ऑर्डर किंवा सदस्यत्वात खोटी अडचण सांगितली जाते.',
+  rule_investment_scam: 'क्रिप्टो किंवा गुंतवणुकीत लवकर नफ्याचे आश्वासन दिले जाते.',
+  rule_job_scam: 'जी नोकरी नाही ती देण्याचे आश्वासन दिले जाते.',
+  rule_typosquatting: 'खऱ्या ब्रँडसारखा दिसणारा बनावट पत्ता वापरला जातो.',
+};
+
+export const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
+  en: EN,
+  hi: HI,
+  ta: TA,
+  te: TE,
+  bn: BN,
+  mr: MR,
+};
+
+/** Latin words allowed inside a non-English string. */
+export const LATIN_ALLOW_LIST = ['ScamGuard', 'UPI', 'SMS'];
+
+export const DEFAULT_LANG: LangCode = 'en';
+
+const FALLBACK_TEXT = '—';
+const STORAGE_KEY = 'scamguard:lang';
+
+export function isLangCode(value: string): value is LangCode {
+  return LANGS.some((language) => language.code === value);
+}
+
+/**
+ * The string for a language. Falls back to English, then to a dash. Never
+ * returns an empty string or the raw key.
+ */
+export function t(lang: LangCode, key: string): string {
+  const chosen = TRANSLATIONS[lang]?.[key];
+  if (typeof chosen === 'string' && chosen.trim()) return chosen;
+
+  const english = EN[key];
+  if (typeof english === 'string' && english.trim()) return english;
+
+  return FALLBACK_TEXT;
+}
+
+/** Rule explanation for a detector type, with the detector's own text as the last resort. */
+export function tRule(lang: LangCode, type: string, fallback: string): string {
+  const key = `rule_${type}`;
+  const value = TRANSLATIONS[lang]?.[key] ?? EN[key];
+  return typeof value === 'string' && value.trim() ? value : fallback;
+}
+
+/** "Reported # times" with the number filled in. "#" keeps every script clean. */
+export function tCount(lang: LangCode, key: string, n: number): string {
+  return t(lang, key).replace('#', String(n));
+}
+
+/** The saved language, or English. */
+export function loadLang(): LangCode {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved && isLangCode(saved)) return saved;
+  } catch {
+    // No storage: stay on English.
+  }
+  return DEFAULT_LANG;
+}
+
+export function saveLang(lang: LangCode): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, lang);
+  } catch {
+    // The choice still applies to this page view.
+  }
+}

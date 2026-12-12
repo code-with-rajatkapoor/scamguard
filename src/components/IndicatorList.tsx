@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { AlertTriangle, ShieldAlert, Info, ShieldCheck, Zap, XCircle, Gift, Lock, User, Award, Mail, SpellCheck, Phone, ShoppingCart, TrendingUp, Briefcase, ExternalLink, IdCard, DollarSign, Copy, Check } from 'lucide-react';
 import type { DetectedIndicator } from '@/types';
 import type { LucideIcon } from 'lucide-react';
+import { tRule, type LangCode } from '@/lib/i18n';
 
 interface IndicatorListProps {
   indicators: DetectedIndicator[];
+  lang?: LangCode;
 }
 
 const severityConfig = {
@@ -57,7 +59,7 @@ function getIcon(type: string): LucideIcon {
   return iconMap[type] || Info;
 }
 
-export default function IndicatorList({ indicators }: IndicatorListProps) {
+export default function IndicatorList({ indicators, lang = 'en' }: IndicatorListProps) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   const handleCopy = (description: string, index: number) => {
@@ -107,7 +109,9 @@ export default function IndicatorList({ indicators }: IndicatorListProps) {
                   </span>
                 )}
               </div>
-              <p className="text-sm text-slate-400 mt-1">{indicator.description}</p>
+              <p className="text-sm text-slate-400 mt-1 break-words">
+                {tRule(lang, indicator.type, indicator.description)}
+              </p>
               {indicator.match && (
                 <div className="mt-2">
                   <p className="text-xs font-mono bg-slate-900/60 px-3 py-1.5 rounded-md inline-block text-slate-300 break-all">

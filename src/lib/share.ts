@@ -5,6 +5,7 @@
 // it takes a scan result and returns a string. It touches no browser API.
 
 import type { DetectedIndicator, RiskLevel } from '@/types';
+import { t, type LangCode } from './i18n';
 
 export const SHARE_URL = 'https://scamguard-omega.vercel.app';
 
@@ -17,10 +18,10 @@ export interface ShareResultInput {
   indicators?: DetectedIndicator[] | null;
 }
 
-const LEVEL_WORD: Record<RiskLevel, string> = {
-  danger: 'DANGER',
-  caution: 'CAUTION',
-  safe: 'SAFE',
+const LEVEL_KEY: Record<RiskLevel, string> = {
+  safe: 'level_safe',
+  caution: 'level_caution',
+  danger: 'level_danger',
 };
 
 /** Used when the result has no level or no score: we never invent a verdict. */
@@ -79,12 +80,15 @@ function pickReason(indicators: DetectedIndicator[] | null | undefined): string 
   return '';
 }
 
-export function buildShareText(result: ShareResultInput | null | undefined): string {
+export function buildShareText(
+  result: ShareResultInput | null | undefined,
+  lang: LangCode = 'en'
+): string {
   const level = result?.riskLevel;
   const score = result?.riskScore;
 
   // No level or no usable score: say only what we know, without a verdict.
-  if (!level || !LEVEL_WORD[level] || typeof score !== 'number' || !Number.isFinite(score)) {
+  if (!level || !LEVEL_KEY[level] || typeof score !== 'number' || !Number.isFinite(score)) {
     return GENERIC_TEXT;
   }
 
@@ -94,7 +98,10 @@ export function buildShareText(result: ShareResultInput | null | undefined): str
 
   const trimmed = trimToWord(reason, MAX_REASON);
 
-  return `ScamGuard: ${LEVEL_WORD[level]} ${Math.round(score)}/100. Why: ${trimmed}${separatorAfter(
+  // The product name stays as it is; the words around it follow the language.
+  const levelWord = t(lang, LEVEL_KEY[level]);
+
+  return `ScamGuard: ${levelWord.toUpperCase()} ${Math.round(score)}/100. ${t(lang, 'why')}: ${trimmed}${separatorAfter(
     trimmed
-  )}Check a message free: ${SHARE_URL}`;
+  )}${t(lang, 'check_message_free')}: ${SHARE_URL}`;
 }

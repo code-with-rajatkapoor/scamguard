@@ -30,6 +30,7 @@ import {
   submitReport,
   type ReportKind,
 } from './lib/reports';
+import { LANGS, loadLang, saveLang, t, tCount, type LangCode } from './lib/i18n';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
 import RiskMeter from './components/RiskMeter';
 import IndicatorList from './components/IndicatorList';
@@ -321,6 +322,7 @@ export default function App() {
   const [reportCounts, setReportCounts] = useState<Record<string, number>>({});
   const [reportedMap, setReportedMap] = useState<Record<string, boolean>>({});
   const [reportError, setReportError] = useState(false);
+  const [lang, setLang] = useState<LangCode>(() => loadLang());
   const analysisKey = useRef(0);
   const shareHandled = useRef(false);
 
@@ -492,6 +494,11 @@ export default function App() {
     setReportCounts((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }));
   };
 
+  const handleLangChange = (next: LangCode) => {
+    setLang(next);
+    saveLang(next);
+  };
+
   const handleInstall = async () => {
     if (!installPrompt) return;
     try {
@@ -515,7 +522,7 @@ export default function App() {
 
   const handleShare = async () => {
     if (!result) return;
-    const shareText = buildShareText(result);
+    const shareText = buildShareText(result, lang);
 
     // On a phone this opens the native share sheet, so one tap sends the
     // warning to WhatsApp, SMS, or any other app the user picks.
@@ -715,6 +722,18 @@ export default function App() {
                   Install app
                 </button>
               )}
+              <select
+                value={lang}
+                onChange={(event) => handleLangChange(event.target.value as LangCode)}
+                aria-label="Result language"
+                className="rounded-xl border border-slate-700 bg-slate-900/70 px-2 py-1.5 text-xs text-white transition-colors hover:border-indigo-500/40"
+              >
+                {LANGS.map((language) => (
+                  <option key={language.code} value={language.code}>
+                    {language.native}
+                  </option>
+                ))}
+              </select>
               <button
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 className="theme-toggle"
@@ -743,8 +762,8 @@ export default function App() {
                     <span className="inline-flex h-2 w-2 rounded-full bg-red-500/80 animate-pulse" />
                     <span className="text-[11px] font-semibold uppercase tracking-widest text-red-400">Live</span>
                   </div>
-                  <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                    Is it a <span className="text-gradient-primary">scam</span> or <span className="text-accent-2">safe</span>?
+                  <h2 className="text-3xl font-bold tracking-tight break-words sm:text-4xl">
+                    <span className="text-gradient-primary">{t(lang, 'heading')}</span>
                   </h2>
                   <p className="mt-2 max-w-xl text-sm text-slate-400 sm:text-base">
                     Paste any suspicious email, text message, or chat below. Our engine scans for phishing patterns,
@@ -780,7 +799,7 @@ export default function App() {
                       setAnalyzedAt(null);
                     }
                   }}
-                  placeholder="Paste an email, SMS, WhatsApp message, or any text you think might be a scam..."
+                  placeholder={t(lang, 'placeholder')}
                   className="mt-2 h-40 w-full resize-y rounded-xl bg-slate-950/80 px-4 py-3 text-sm text-white placeholder:text-slate-600 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/40 input-glow"
                   maxLength={maxChars}
                 />
@@ -870,12 +889,12 @@ export default function App() {
                   {analyzing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Analyzing...
+                      {t(lang, 'analyzing')}
                     </>
                   ) : (
                     <>
                       <ScanLine className="h-4 w-4" />
-                      Analyze Text
+                      {t(lang, 'scan_button')}
                     </>
                   )}
                 </button>
@@ -912,7 +931,7 @@ export default function App() {
                   )}
 
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                    <RiskMeter score={result.riskScore} level={result.riskLevel} />
+                    <RiskMeter score={result.riskScore} level={result.riskLevel} lang={lang} />
 
                     <div className="flex-1 space-y-4 text-sm leading-relaxed">
                       <p className="text-slate-300">{result.summary}</p>
@@ -957,12 +976,12 @@ export default function App() {
                         >
                           {copied ? (
                             <>
-                              <X className="h-3.5 w-3.5" /> Copied
+                              <X className="h-3.5 w-3.5" /> {t(lang, 'copied')}
                             </>
                           ) : (
                             <>
                               <Share2 className="h-4 w-4 text-indigo-400" />
-                              Share this warning
+                              {t(lang, 'share_warning')}
                             </>
                           )}
                         </button>
@@ -1006,8 +1025,8 @@ export default function App() {
 
                   <div className="border-t border-slate-800 pt-5">
                     <div className="mb-3 flex items-center justify-between gap-3">
-                      <h4 className="text-sm font-semibold uppercase tracking-wide text-slate-300">
-                        In-text threat highlights
+                      <h4 className="text-sm font-semibold uppercase tracking-wide break-words text-slate-300">
+                        {t(lang, 'highlighted')}
                       </h4>
                       <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                         <span className="flex items-center gap-1">
@@ -1038,13 +1057,13 @@ export default function App() {
                     <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">
                       Detected indicators ({result.indicators.length})
                     </h4>
-                    <IndicatorList indicators={result.indicators} />
+                    <IndicatorList indicators={result.indicators} lang={lang} />
                   </div>
 
                   {result.indicators.some((i) => i.type === 'upi_id' || i.type === 'phone_number') && (
                     <div className="border-t border-slate-800 pt-5">
-                      <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-300">
-                        UPI IDs and phone numbers found
+                      <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide break-words text-slate-300">
+                        {t(lang, 'identifiers_heading')}
                       </h4>
                       <div className="space-y-2">
                         {result.indicators
@@ -1068,16 +1087,18 @@ export default function App() {
                                 <p className="mt-1 text-xs text-slate-400">{indicator.description}</p>
                                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
                                   {count >= 1 && (
-                                    <span className="text-slate-500">Reported {count} times</span>
+                                    <span className="text-slate-500">
+                                      {tCount(lang, 'reported_times', count)}
+                                    </span>
                                   )}
                                   {alreadyReported ? (
-                                    <span className="text-emerald-400">Reported, thank you</span>
+                                    <span className="text-emerald-400">{t(lang, 'reported_thanks')}</span>
                                   ) : (
                                     <button
                                       onClick={() => void handleReport(kind, indicator.match ?? '')}
                                       className="rounded-lg border border-slate-700 px-2 py-1 font-medium text-slate-300 transition-colors hover:border-indigo-500/40 hover:bg-slate-800"
                                     >
-                                      Report this
+                                      {t(lang, 'report_this')}
                                     </button>
                                   )}
                                 </div>
@@ -1128,10 +1149,7 @@ export default function App() {
                   <div className="mb-4 animate-pulse flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-800/60">
                     <ScanLine className="h-8 w-8 text-slate-600" />
                   </div>
-                  <p className="text-sm text-slate-500">
-                    Paste a message above and hit{' '}
-                    <span className="font-semibold text-indigo-400">Analyze Text</span> to see the results here.
-                  </p>
+                  <p className="text-sm text-slate-500 break-words">{t(lang, 'empty_state')}</p>
                 </div>
               )}
             </div>

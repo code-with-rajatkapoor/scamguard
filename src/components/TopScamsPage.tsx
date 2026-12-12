@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { getRecentReports } from '@/lib/reports';
+import { loadLang, t } from '@/lib/i18n';
 import {
   describeAge,
   groupReports,
@@ -17,6 +18,7 @@ import {
 export default function TopScamsPage() {
   const [items, setItems] = useState<TopScam[] | null>(null);
   const [now] = useState(() => new Date());
+  const [lang] = useState(() => loadLang());
 
   useEffect(() => {
     document.title = 'Top scams this week — ScamGuard';
@@ -57,14 +59,14 @@ export default function TopScamsPage() {
             className="flex items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Check a message
+            {t(lang, 'check_message')}
           </a>
         </div>
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Top scams this week
+        <h1 className="text-2xl font-bold tracking-tight break-words text-white sm:text-3xl">
+          {t(lang, 'top_scams')}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-400">
           Phone numbers and UPI IDs that people reported in the last {WINDOW_DAYS} days. An

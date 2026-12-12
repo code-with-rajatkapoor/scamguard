@@ -17,7 +17,8 @@
     "test:share-target": "tsx test/shareTarget.test.ts",
     "test:identifiers": "tsx test/identifiers.test.ts",
     "test:reports": "tsx test/reports.test.ts",
-    "test:top-scams": "tsx test/topScams.test.ts"
+    "test:top-scams": "tsx test/topScams.test.ts",
+    "test:i18n": "tsx test/i18n.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
