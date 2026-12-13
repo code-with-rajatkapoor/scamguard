@@ -21,6 +21,7 @@ if (supabaseUrl && supabaseAnonKey) {
 const noopChain = (result: { data: null; error: null }) => {
   const chain = {
     eq: () => chain,
+    neq: () => chain,
     order: () => chain,
     limit: () => chain,
     then: (resolve: (value: { data: null; error: null }) => void, reject: (reason: unknown) => void) =>

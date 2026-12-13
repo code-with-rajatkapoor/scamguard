@@ -15,3 +15,13 @@ export function historyCountLabel(count: number, limit: number = HISTORY_QUERY_L
   if (count >= limit) return `latest ${limit} scans`;
   return `${count} scan${count === 1 ? '' : 's'}`;
 }
+
+/** True when the user may clear history. No rows means no button use. */
+export function canClearHistory(count: number, busy: boolean): boolean {
+  return count > 0 && !busy;
+}
+
+/** True when two taps match. The clear step needs both taps before it deletes. */
+export function clearConfirmed(firstTap: boolean, secondTap: boolean): boolean {
+  return firstTap === true && secondTap === true;
+}

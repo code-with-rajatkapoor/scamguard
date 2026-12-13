@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { History, Trash2, ShieldCheck, AlertTriangle, ShieldAlert, Clock, Download, Loader2 } from 'lucide-react';
 import type { ScanRecord } from '@/types';
 import { buildHistoryCsv } from '@/lib/csv';
-import { historyCountLabel } from '@/lib/history';
+import { canClearHistory, historyCountLabel } from '@/lib/history';
+import { t, type LangCode } from '@/lib/i18n';
 
 interface HistoryPanelProps {
   history: ScanRecord[];
   onSelect: (record: ScanRecord) => void;
   onDelete: (id: string) => void;
+  onClearAll: () => Promise<boolean>;
+  lang: LangCode;
 }
 
 const levelIcon = {
@@ -41,8 +44,10 @@ function timeAgo(dateString: string): string {
   return date.toLocaleDateString();
 }
 
-export default function HistoryPanel({ history, onSelect, onDelete }: HistoryPanelProps) {
+export default function HistoryPanel({ history, onSelect, onDelete, onClearAll, lang }: HistoryPanelProps) {
   const [exportingFiltered, setExportingFiltered] = useState(false);
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
 
   const filtered = history.filter((h) => h.risk_level === 'danger' || h.risk_level === 'caution');
 
@@ -135,6 +140,53 @@ export default function HistoryPanel({ history, onSelect, onDelete }: HistoryPan
         </div>
       )}
       <div className="border-t border-slate-800 px-5 py-4">
+        {confirmingClear ? (
+          <div className="mb-3 rounded-xl border border-red-900/60 bg-red-950/30 p-3">
+            <p className="text-sm text-slate-200">{t(lang, 'clear_history_confirm')}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                onClick={async () => {
+                  setClearing(true);
+                  const ok = await onClearAll();
+                  if (ok) {
+                    setConfirmingClear(false);
+                  }
+                  setClearing(false);
+                }}
+                disabled={clearing}
+                className="flex items-center gap-2 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {clearing ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {t(lang, 'clearing_history')}
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-4 w-4" />
+                    {t(lang, 'clear_history_yes')}
+                  </>
+                )}
+              </button>
+              <button
+                onClick={() => setConfirmingClear(false)}
+                disabled={clearing}
+                className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-300 hover:border-indigo-500/40 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {t(lang, 'clear_history_no')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            onClick={() => setConfirmingClear(true)}
+            disabled={!canClearHistory(history.length, clearing)}
+            className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-red-900/60 bg-red-950/30 px-4 py-2 text-sm font-medium text-red-300 transition-all hover:border-red-500/50 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Trash2 className="h-4 w-4 text-red-400" />
+            {t(lang, 'clear_history_button')}
+          </button>
+        )}
         <button
           onClick={handleExportFiltered}
           disabled={filtered.length === 0 || exportingFiltered}

@@ -651,6 +651,23 @@ export default function App() {
     []
   );
 
+  const handleClearAllHistory = useCallback(async (): Promise<boolean> => {
+    try {
+      const { error } = await supabase.from('scans').delete().neq('id', '__none__');
+      if (error) {
+        console.error('Failed to clear history:', error);
+        return false;
+      }
+      setHistory([]);
+      setSavedToHistory(false);
+      setSaveError(false);
+      return true;
+    } catch (error) {
+      console.error('Failed to clear history:', error);
+      return false;
+    }
+  }, []);
+
   const handleClear = useCallback(() => {
     setInputText('');
     setResult(null);
@@ -1306,7 +1323,7 @@ export default function App() {
 
             {/* Right: History Sidebar */}
             <aside className="space-y-4">
-              <HistoryPanel history={history} onSelect={handleSelectHistory} onDelete={handleDeleteHistory} />
+              <HistoryPanel history={history} onSelect={handleSelectHistory} onDelete={handleDeleteHistory} onClearAll={handleClearAllHistory} lang={lang} />
 
               <div className="glass rounded-2xl p-5 backdrop-blur-sm">
                 <h3 className="mb-4 text-sm font-semibold text-white">Your scan history</h3>

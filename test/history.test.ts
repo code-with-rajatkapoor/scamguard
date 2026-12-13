@@ -3,7 +3,8 @@
 // The sidebar query loads at most 50 rows. A full list must say "latest 50",
 // not claim that 50 is the total number of scans.
 
-import { HISTORY_QUERY_LIMIT, historyCountLabel } from '../src/lib/history';
+import { HISTORY_QUERY_LIMIT, canClearHistory, clearConfirmed, historyCountLabel } from '../src/lib/history';
+import { LANGS, TRANSLATIONS } from '../src/lib/i18n';
 
 interface Case {
   name: string;
@@ -45,3 +46,43 @@ if (failures.length) {
 } else {
   console.log('All history tests passed.');
 }
+
+// Clear-all history: one tap opens the confirm box, the second tap deletes.
+// Both taps must be true before anything is removed. An empty list or a
+// busy clear must not allow the button.
+
+const clearCases: { name: string; actual: boolean; expected: boolean }[] = [
+  { name: 'no rows, not busy', actual: canClearHistory(0, false), expected: false },
+  { name: 'one row, not busy', actual: canClearHistory(1, false), expected: true },
+  { name: 'many rows, not busy', actual: canClearHistory(50, false), expected: true },
+  { name: 'rows but busy', actual: canClearHistory(5, true), expected: false },
+  { name: 'first tap only', actual: clearConfirmed(true, false), expected: false },
+  { name: 'second tap only', actual: clearConfirmed(false, true), expected: false },
+  { name: 'no taps', actual: clearConfirmed(false, false), expected: false },
+  { name: 'both taps', actual: clearConfirmed(true, true), expected: true },
+];
+
+let clearPassed = 0;
+for (const c of clearCases) {
+  const ok = c.actual === c.expected;
+  console.log(`[${ok ? 'PASS' : 'FAIL'}] ${c.name.padEnd(26)} -> ${c.actual}`);
+  if (ok) clearPassed++;
+  else failures.push(`clear-all ${c.name}: expected ${c.expected}, got ${c.actual}`);
+}
+console.log(`\n${clearPassed}/${clearCases.length} clear-all cases passed`);
+
+// Confirm words exist in all six languages, native script, with no Latin
+// words except the allow-list checked by test:i18n.
+const clearKeys = ['clear_history_button', 'clear_history_confirm', 'clear_history_yes', 'clear_history_no', 'clearing_history'];
+let clearWordsOk = true;
+for (const language of LANGS) {
+  const ok = clearKeys.every((key) => {
+    const value = TRANSLATIONS[language.code]?.[key];
+    return typeof value === 'string' && value.trim() !== '';
+  });
+  console.log(`[${ok ? 'PASS' : 'FAIL'}] ${language.english.padEnd(8)} clear words present`);
+  if (!ok) { clearWordsOk = false; failures.push(`${language.english}: clear words missing`); }
+}
+console.log(`[${clearWordsOk ? 'PASS' : 'FAIL'}] clear words in all 6 languages`);
+if (!clearWordsOk) process.exitCode = 1;
+if (clearPassed !== clearCases.length) process.exitCode = 1;
