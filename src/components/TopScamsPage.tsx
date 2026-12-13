@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { getRecentReports } from '@/lib/reports';
-import { loadLang, t } from '@/lib/i18n';
+import { describeAgeFor, loadLang, t, tCount } from '@/lib/i18n';
 import {
-  describeAge,
   groupReports,
   maskIdentifier,
   WINDOW_DAYS,
@@ -21,7 +20,7 @@ export default function TopScamsPage() {
   const [lang] = useState(() => loadLang());
 
   useEffect(() => {
-    document.title = 'Top scams this week — ScamGuard';
+    document.title = `${t(lang, 'top_scams')} — ScamGuard`;
 
     // Keep this page out of search results: it shows data about identifiers.
     const meta = document.createElement('meta');
@@ -32,7 +31,7 @@ export default function TopScamsPage() {
     return () => {
       meta.remove();
     };
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     const since = new Date(now.getTime() - WINDOW_DAYS * 24 * 60 * 60 * 1000);
@@ -69,27 +68,23 @@ export default function TopScamsPage() {
           {t(lang, 'top_scams')}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-400">
-          Phone numbers and UPI IDs that people reported in the last {WINDOW_DAYS} days. An
-          identifier appears here only after at least two separate reports. Every identifier is
-          partly hidden.
+          {tCount(lang, 'top_intro', WINDOW_DAYS)}
         </p>
         <p className="mt-3 max-w-2xl rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-200/90">
-          A report is not proof. These are identifiers that people found suspicious, and the
-          reports are not checked by anyone. Verify through official channels before you act, and
-          never send money or codes to a number or UPI ID just because it is not listed here.
+          {t(lang, 'top_caution')}
         </p>
 
         {loading ? (
-          <p className="mt-8 text-sm text-slate-500">Loading reports…</p>
+          <p className="mt-8 text-sm text-slate-500">{t(lang, 'top_loading')}</p>
         ) : items && items.length > 0 ? (
           <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-800">
             <table className="w-full min-w-[520px] text-left text-sm">
               <thead className="bg-slate-900/70 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Identifier</th>
-                  <th className="px-4 py-3 font-semibold">Type</th>
-                  <th className="px-4 py-3 font-semibold">Reports</th>
-                  <th className="px-4 py-3 font-semibold">Last reported</th>
+                  <th className="px-4 py-3 font-semibold">{t(lang, 'top_col_identifier')}</th>
+                  <th className="px-4 py-3 font-semibold">{t(lang, 'top_col_type')}</th>
+                  <th className="px-4 py-3 font-semibold">{t(lang, 'top_col_reports')}</th>
+                  <th className="px-4 py-3 font-semibold">{t(lang, 'top_col_last')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
@@ -99,10 +94,10 @@ export default function TopScamsPage() {
                       {maskIdentifier(item.kind, item.identifier)}
                     </td>
                     <td className="px-4 py-3 text-slate-400">
-                      {item.kind === 'upi' ? 'UPI ID' : 'Phone'}
+                      {item.kind === 'upi' ? t(lang, 'type_upi') : t(lang, 'type_phone')}
                     </td>
                     <td className="px-4 py-3 text-slate-300">{item.count}</td>
-                    <td className="px-4 py-3 text-slate-400">{describeAge(item.lastReportedAt, now)}</td>
+                    <td className="px-4 py-3 text-slate-400">{describeAgeFor(lang, item.lastReportedAt, now)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -110,22 +105,21 @@ export default function TopScamsPage() {
           </div>
         ) : (
           <div className="mt-6 rounded-2xl border border-dashed border-slate-800 p-10 text-center">
-            <p className="text-sm text-slate-400">Not enough reports yet.</p>
+            <p className="text-sm text-slate-400">{t(lang, 'top_empty_title')}</p>
             <p className="mt-2 text-sm text-slate-500">
-              An identifier needs at least two reports in the last {WINDOW_DAYS} days to appear
-              here.
+              {tCount(lang, 'top_empty_hint', WINDOW_DAYS)}
             </p>
             <a
               href="/"
               className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white"
             >
-              Scan a message
+              {t(lang, 'top_scan_button')}
             </a>
           </div>
         )}
 
         <p className="mt-8 text-xs text-slate-500">
-          Reported identifiers are stored without names, accounts or message text.
+          {t(lang, 'top_footer')}
         </p>
       </main>
     </div>

@@ -115,6 +115,22 @@ const EN: Record<string, string> = {
   speak_button: 'Listen to the result',
   stop_speaking: 'Stop listening',
   speak_unavailable: 'Your phone cannot speak the result. The words are on the screen.',
+  top_intro: 'Phone numbers and UPI IDs that people reported in the last # days. An identifier appears here only after at least two separate reports. Every identifier is partly hidden.',
+  top_caution: 'A report is not proof. These are identifiers that people found suspicious, and the reports are not checked by anyone. Verify through official channels before you act, and never send money or codes to a number or UPI ID just because it is not listed here.',
+  top_loading: 'Loading reports…',
+  top_col_identifier: 'Identifier',
+  top_col_type: 'Type',
+  top_col_reports: 'Reports',
+  top_col_last: 'Last reported',
+  top_empty_title: 'Not enough reports yet.',
+  top_empty_hint: 'An identifier needs at least two reports in the last # days to appear here.',
+  top_scan_button: 'Scan a message',
+  top_footer: 'Reported identifiers are stored without names, accounts or message text.',
+  age_today: 'today',
+  age_yesterday: 'yesterday',
+  age_days: '# days ago',
+  type_upi: 'UPI ID',
+  type_phone: 'Phone',
 };
 
 const HI: Record<string, string> = {
@@ -206,6 +222,22 @@ const HI: Record<string, string> = {
   speak_button: 'परिणाम सुनें',
   stop_speaking: 'सुनना बंद करें',
   speak_unavailable: 'आपका फोन परिणाम बोल नहीं सकता। शब्द स्क्रीन पर हैं।',
+  top_intro: 'पिछले # दिनों में लोगों द्वारा रिपोर्ट किए गए फोन नंबर और UPI आईडी। कोई पहचान यहाँ तभी दिखती है जब कम से कम दो अलग-अलग रिपोर्ट हों। हर पहचान आंशिक रूप से छिपी होती है।',
+  top_caution: 'रिपोर्ट सबूत नहीं है। ये वे पहचानें हैं जिन्हें लोगों को संदिग्ध लगीं, और रिपोर्टों की कोई जाँच नहीं करता। कोई भी कदम उठाने से पहले आधिकारिक माध्यमों से पुष्टि करें, और सिर्फ इसलिए किसी नंबर या UPI आईडी पर पैसे या कोड न भेजें क्योंकि वह यहाँ सूचीबद्ध नहीं है।',
+  top_loading: 'रिपोर्ट लोड हो रही हैं…',
+  top_col_identifier: 'पहचान',
+  top_col_type: 'प्रकार',
+  top_col_reports: 'रिपोर्ट',
+  top_col_last: 'आखिरी रिपोर्ट',
+  top_empty_title: 'अभी पर्याप्त रिपोर्ट नहीं हैं।',
+  top_empty_hint: 'यहाँ दिखने के लिए किसी पहचान को पिछले # दिनों में कम से कम दो रिपोर्ट चाहिए।',
+  top_scan_button: 'कोई संदेश स्कैन करें',
+  top_footer: 'रिपोर्ट की गई पहचानें नाम, खाते या संदेश के टेक्स्ट के बिना सहेजी जाती हैं।',
+  age_today: 'आज',
+  age_yesterday: 'कल',
+  age_days: '# दिन पहले',
+  type_upi: 'UPI आईडी',
+  type_phone: 'फ़ोन',
 };
 
 const TA: Record<string, string> = {
@@ -297,6 +329,22 @@ const TA: Record<string, string> = {
   speak_button: 'முடிவைக் கேளுங்கள்',
   stop_speaking: 'கேட்பதை நிறுத்தவும்',
   speak_unavailable: 'உங்கள் தொலைபேசியால் முடிவைப் பேச முடியாது. சொற்கள் திரையில் உள்ளன.',
+  top_intro: 'கடைசி # நாட்களில் மக்கள் புகார் அளித்த தொலைபேசி எண்கள் மற்றும் UPI ஐடிகள். குறைந்தது இரண்டு தனிப்பட்ட புகார்கள் வந்த பின்னரே ஒரு அடையாளம் இங்கே தோன்றும். ஒவ்வொரு அடையாளமும் ஓரளவு மறைக்கப்பட்டுள்ளது.',
+  top_caution: 'புகார் என்பது சான்று அல்ல. இவை மக்கள் சந்தேகமானதாகக் கண்ட அடையாளங்கள், புகார்களை யாரும் சரிபார்ப்பதில்லை. செயல்படுவதற்கு முன் அதிகாரப்பூர்வ வழிகளில் சரிபார்க்கவும், இங்கே பட்டியலிடப்படவில்லை என்பதற்காக ஒரு எண்ணிற்கோ UPI ஐடிக்கோ பணத்தையோ குறியீட்டையோ அனுப்பாதீர்கள்.',
+  top_loading: 'புகார்கள் ஏற்றப்படுகின்றன…',
+  top_col_identifier: 'அடையாளம்',
+  top_col_type: 'வகை',
+  top_col_reports: 'புகார்கள்',
+  top_col_last: 'கடைசி புகார்',
+  top_empty_title: 'இன்னும் போதுமான புகார்கள் இல்லை.',
+  top_empty_hint: 'இங்கே தோன்ற கடைசி # நாட்களில் ஒரு அடையாளத்திற்கு குறைந்தது இரண்டு புகார்கள் தேவை.',
+  top_scan_button: 'ஒரு செய்தியை ஸ்கேன் செய்யவும்',
+  top_footer: 'புகார் அளிக்கப்பட்ட அடையாளங்கள் பெயர், கணக்கு அல்லது செய்தி உரை இல்லாமல் சேமிக்கப்படுகின்றன.',
+  age_today: 'இன்று',
+  age_yesterday: 'நேற்று',
+  age_days: '# நாட்களுக்கு முன்',
+  type_upi: 'UPI ஐடி',
+  type_phone: 'தொலைபேசி',
 };
 
 const TE: Record<string, string> = {
@@ -388,6 +436,22 @@ const TE: Record<string, string> = {
   speak_button: 'ఫలితాన్ని వినండి',
   stop_speaking: 'వినడం ఆపండి',
   speak_unavailable: 'మీ ఫోన్ ఫలితాన్ని మాట్లాడలేదు. పదాలు తెరపై ఉన్నాయి.',
+  top_intro: 'గత # రోజుల్లో ప్రజలు నివేదించిన ఫోన్ నంబర్లు మరియు UPI ఐడీలు. కనీసం రెండు వేర్వేరు నివేదికలు వచ్చిన తర్వాతే ఒక గుర్తింపు ఇక్కడ కనిపిస్తుంది. ప్రతి గుర్తింపు పాక్షికంగా దాచబడుతుంది.',
+  top_caution: 'నివేదిక అనేది సాక్ష్యం కాదు. ఇవి ప్రజలకు అనుమానాస్పదంగా అనిపించిన గుర్తింపులు, నివేదికలను ఎవరూ తనిఖీ చేయరు. చర్య తీసుకునే ముందు అధికారిక మార్గాల ద్వారా నిర్ధారించుకోండి, ఇక్కడ జాబితాలో లేదనే కారణంతో ఒక నంబర్‌కు లేదా UPI ఐడీకి డబ్బును లేదా కోడ్‌ను పంపవద్దు.',
+  top_loading: 'నివేదికలు లోడ్ అవుతున్నాయి…',
+  top_col_identifier: 'గుర్తింపు',
+  top_col_type: 'రకం',
+  top_col_reports: 'నివేదికలు',
+  top_col_last: 'చివరి నివేదిక',
+  top_empty_title: 'ఇంకా తగిన నివేదికలు లేవు.',
+  top_empty_hint: 'ఇక్కడ కనిపించడానికి ఒక గుర్తింపుకు గత # రోజుల్లో కనీసం రెండు నివేదికలు అవసరం.',
+  top_scan_button: 'సందేశాన్ని స్కాన్ చేయండి',
+  top_footer: 'నివేదించిన గుర్తింపులు పేరు, ఖాతా లేదా సందేశ వచనం లేకుండా నిల్వ చేయబడతాయి.',
+  age_today: 'ఈరోజు',
+  age_yesterday: 'నిన్న',
+  age_days: '# రోజుల క్రితం',
+  type_upi: 'UPI ఐడీ',
+  type_phone: 'ఫోన్',
 };
 
 const BN: Record<string, string> = {
@@ -479,6 +543,22 @@ const BN: Record<string, string> = {
   speak_button: 'ফলাফল শুনুন',
   stop_speaking: 'শোনা বন্ধ করুন',
   speak_unavailable: 'আপনার ফোন ফলাফল বলতে পারে না। শব্দগুলি পর্দায় আছে।',
+  top_intro: 'গত # দিনে মানুষ যে ফোন নম্বর ও UPI আইডি রিপোর্ট করেছে। কমপক্ষে দুটি আলাদা রিপোর্টের পরই কোনো শনাক্তকারী এখানে দেখা যাবে। প্রতিটি শনাক্তকারী আংশিকভাবে লুকানো।',
+  top_caution: 'রিপোর্ট প্রমাণ নয়। এগুলি এমন শনাক্তকারী যা মানুষের কাছে সন্দেহজনক মনে হয়েছে, এবং রিপোর্টগুলি কেউ যাচাই করে না। ব্যবস্থা নেওয়ার আগে অফিসিয়াল মাধ্যমে যাচাই করুন, এবং শুধু এখানে তালিকায় নেই বলেই কোনো নম্বরে বা UPI আইডিতে টাকা বা কোড পাঠাবেন না।',
+  top_loading: 'রিপোর্ট লোড হচ্ছে…',
+  top_col_identifier: 'শনাক্তকারী',
+  top_col_type: 'ধরন',
+  top_col_reports: 'রিপোর্ট',
+  top_col_last: 'সর্বশেষ রিপোর্ট',
+  top_empty_title: 'এখনও পর্যাপ্ত রিপোর্ট হয়নি।',
+  top_empty_hint: 'এখানে দেখা যেতে কোনো শনাক্তকারীর গত # দিনে কমপক্ষে দুটি রিপোর্ট দরকার।',
+  top_scan_button: 'একটি বার্তা স্ক্যান করুন',
+  top_footer: 'রিপোর্ট করা শনাক্তকারী নাম, অ্যাকাউন্ট বা বার্তার লেখা ছাড়াই সংরক্ষিত হয়।',
+  age_today: 'আজ',
+  age_yesterday: 'গতকাল',
+  age_days: '# দিন আগে',
+  type_upi: 'UPI আইডি',
+  type_phone: 'ফোন',
 };
 
 const MR: Record<string, string> = {
@@ -570,6 +650,22 @@ const MR: Record<string, string> = {
   speak_button: 'निकाल ऐका',
   stop_speaking: 'ऐकणे थांबवा',
   speak_unavailable: 'तुमचा फोन निकाल बोलू शकत नाही. शब्द पडद्यावर आहेत.',
+  top_intro: 'गेल्या # दिवसांत लोकांनी रिपोर्ट केलेले फोन नंबर आणि UPI आयडी. किमान दोन वेगवेगळे रिपोर्ट आल्यानंतरच ओळख येथे दिसते. प्रत्येक ओळख अंशतः लपवलेली असते.',
+  top_caution: 'रिपोर्ट हा पुरावा नाही. ह्या अशा ओळखी आहेत ज्या लोकांना संशयास्पद वाटल्या, आणि रिपोर्ट कोणही तपासत नाही. कृती करण्यापूर्वी अधिकृत माध्यमांतून पडताळा, आणि फक्त येथे सूचीत नाही म्हणून कोणत्याही नंबरवर किंवा UPI आयडीवर पैसे किंवा कोड पाठवू नका.',
+  top_loading: 'रिपोर्ट लोड होत आहेत…',
+  top_col_identifier: 'ओळख',
+  top_col_type: 'प्रकार',
+  top_col_reports: 'रिपोर्ट',
+  top_col_last: 'शेवटचा रिपोर्ट',
+  top_empty_title: 'अजून पुरेसे रिपोर्ट नाहीत.',
+  top_empty_hint: 'येथे दिसण्यासाठी ओळखीला गेल्या # दिवसांत किमान दोन रिपोर्ट हवे आहेत.',
+  top_scan_button: 'संदेश स्कॅन करा',
+  top_footer: 'रिपोर्ट केलेल्या ओळखी नाव, खाते किंवा संदेशातील मजकूर यांशिवाय साठवल्या जातात.',
+  age_today: 'आज',
+  age_yesterday: 'काल',
+  age_days: '# दिवसांपूर्वी',
+  type_upi: 'UPI आयडी',
+  type_phone: 'फोन',
 };
 
 export const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
@@ -651,6 +747,17 @@ export function helpSteps(lang: LangCode, level: string): string[] {
 /** The one plain line shown when the whole check was one link or one number. */
 export function aloneNote(lang: LangCode, key: string): string {
   return key ? t(lang, key) : '';
+}
+
+/** "today", "yesterday", or "N days ago" in the chosen language. */
+export function describeAgeFor(lang: LangCode, createdAt: Date | string, now: Date): string {
+  const created = typeof createdAt === 'string' ? new Date(createdAt) : createdAt;
+  const elapsed = now.getTime() - created.getTime();
+  if (!Number.isFinite(elapsed) || elapsed <= 0) return t(lang, 'age_today');
+  const days = Math.floor(elapsed / (24 * 60 * 60 * 1000));
+  if (days <= 0) return t(lang, 'age_today');
+  if (days === 1) return t(lang, 'age_yesterday');
+  return tCount(lang, 'age_days', days);
 }
 
 /** The saved language, or English. */
