@@ -877,7 +877,8 @@ export function setWhatsAppSender(fn) {
   sendToMeta = fn;
 }
 
-// Export the app so a serverless entry (api/[...path].js) can use the same
+// Export the app so the serverless entry (api/index.js, named in
+// vercel.json) can use the same
 // routes. Nothing is copied: Vercel and the local server share this one app.
 export default app;
 
