@@ -4,7 +4,10 @@
 // not claim that 50 is the total number of scans.
 
 import { HISTORY_QUERY_LIMIT, canClearHistory, historyCountLabel } from '../src/lib/history';
-import { LANGS, TRANSLATIONS } from '../src/lib/i18n';
+import { loadAllLanguages, LANGS, TRANSLATIONS } from '../src/lib/i18n';
+
+// The five other languages live in their own files now. Load them first.
+await loadAllLanguages();
 
 interface Case {
   name: string;

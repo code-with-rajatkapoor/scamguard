@@ -4,7 +4,10 @@
 // every language, in native script only, and a missing key must fall back to
 // English instead of showing a blank or a raw key name.
 
-import { HELPLINE_NUMBER, LANGS, LATIN_ALLOW_LIST, REPORT_SITE_URL, TRANSLATIONS, helpSteps, nextSteps, reportedTimes, t } from '../src/lib/i18n';
+import { loadAllLanguages, HELPLINE_NUMBER, LANGS, LATIN_ALLOW_LIST, REPORT_SITE_URL, TRANSLATIONS, helpSteps, nextSteps, reportedTimes, t } from '../src/lib/i18n';
+
+// The five other languages live in their own files now. Load them first.
+await loadAllLanguages();
 
 const failures: string[] = [];
 const nonEnglish = LANGS.filter((language) => language.code !== 'en');

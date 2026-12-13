@@ -5,8 +5,11 @@
 // the user: no-JavaScript hides it, and the dismiss code always runs.
 
 import { readFileSync } from 'node:fs';
-import { LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, t } from '../src/lib/i18n';
+import { loadAllLanguages, LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, t } from '../src/lib/i18n';
 import { BOOT_FADE_MS, BOOT_MIN_MS } from '../src/lib/bootScreen';
+
+// The five other languages live in their own files now. Load them first.
+await loadAllLanguages();
 
 const failures: string[] = [];
 let passed = 0;

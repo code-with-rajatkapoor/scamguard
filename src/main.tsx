@@ -2,6 +2,7 @@ import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { isGuideSlug } from './lib/guides.ts';
+import { loadLang, loadLanguage } from './lib/i18n.ts';
 import ErrorBoundary from './components/ErrorBoundary.tsx';
 import './index.css';
 import { dismissBootScreen } from './lib/bootScreen.ts';
@@ -27,13 +28,21 @@ function pageForPath() {
 }
 
 const bootStartedAt = Date.now();
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <Suspense fallback={null}>{pageForPath()}</Suspense>
-    </ErrorBoundary>
-  </StrictMode>,
-);
 
-// The app is mounted. Fade the boot screen out (kept briefly so it reads calm).
-dismissBootScreen(bootStartedAt);
+// The strings for the saved language are a small separate file. Fetch them
+// once, then mount, so the first paint is already in the right language.
+async function start() {
+  await loadLanguage(loadLang());
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <Suspense fallback={null}>{pageForPath()}</Suspense>
+      </ErrorBoundary>
+    </StrictMode>,
+  );
+
+  // The app is mounted. Fade the boot screen out (kept briefly so it reads calm).
+  dismissBootScreen(bootStartedAt);
+}
+
+void start();

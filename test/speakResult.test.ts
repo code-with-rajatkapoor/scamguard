@@ -4,11 +4,14 @@
 // 100, numbered steps, help steps for danger only, and '' (no invented
 // verdict) when the result has no level or no usable score.
 
-import { TRANSLATIONS, nextSteps, helpSteps, t } from '../src/lib/i18n';
+import { loadAllLanguages, TRANSLATIONS, nextSteps, helpSteps, t } from '../src/lib/i18n';
 import { buildSpokenResult, speechLangFor, SPEECH_RATE } from '../src/lib/speakResult';
 import { analyzeText } from '../src/lib/detector';
 import { aloneNoteKey, aloneKind } from '../src/lib/aloneCheck';
-import { aloneNote } from '../src/lib/i18n';
+import { loadAllLanguages, aloneNote } from '../src/lib/i18n';
+
+// The five other languages live in their own files now. Load them first.
+await loadAllLanguages();
 
 const failures: string[] = [];
 let passed = 0;

@@ -6,8 +6,11 @@
 // the scores must stay exactly as before (text change only).
 
 import { readFileSync } from 'node:fs';
-import { LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, tLabel, tRule } from '../src/lib/i18n';
+import { loadAllLanguages, LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, tLabel, tRule } from '../src/lib/i18n';
 import { analyzeText } from '../src/lib/detector';
+
+// The five other languages live in their own files now. Load them first.
+await loadAllLanguages();
 
 const failures: string[] = [];
 let passed = 0;

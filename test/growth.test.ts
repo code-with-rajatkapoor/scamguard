@@ -13,7 +13,10 @@ import {
   whatsappCheckUrl,
 } from '../src/lib/growth';
 import { GUIDE_SLUGS, guideKeys, isGuideSlug } from '../src/lib/guides';
-import { TRANSLATIONS, t, type LangCode } from '../src/lib/i18n';
+import { loadAllLanguages, TRANSLATIONS, t, type LangCode } from '../src/lib/i18n';
+
+// The five other languages live in their own files now. Load them first.
+await loadAllLanguages();
 
 let failures = 0;
 function check(name: string, ok: boolean, out?: unknown) {

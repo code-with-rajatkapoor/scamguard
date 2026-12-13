@@ -44,7 +44,7 @@ import {
   submitReport,
   type ReportKind,
 } from './lib/reports';
-import { HELPLINE_NUMBER, LANGS, REPORT_SITE_URL, aloneNote as aloneNoteText, helpSteps, loadLang, nextSteps, saveLang, reportedTimes, t, tLabel, tRule, type LangCode } from './lib/i18n';
+import { HELPLINE_NUMBER, LANGS, REPORT_SITE_URL, aloneNote as aloneNoteText, helpSteps, loadLang, loadLanguage, nextSteps, saveLang, reportedTimes, t, tLabel, tRule, type LangCode } from './lib/i18n';
 import { addLocalScan, clearLocalHistory, deleteLocalScan, loadLocalHistory } from './lib/localHistory';
 import { aloneKind, aloneNoteKey } from './lib/aloneCheck';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
@@ -513,7 +513,10 @@ export default function App() {
     }
   };
 
-  const handleLangChange = (next: LangCode) => {
+  // The other five languages are small separate files. Fetch the chosen one
+  // first, then switch, so the page never shows English text in a Hindi box.
+  const handleLangChange = async (next: LangCode) => {
+    await loadLanguage(next);
     setLang(next);
     saveLang(next);
   };

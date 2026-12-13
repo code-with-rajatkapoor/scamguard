@@ -5,8 +5,11 @@
 // a result with a very long reason.
 
 import { buildShareText, whatsappShareUrl } from '../src/lib/share';
-import { LANGS, TRANSLATIONS } from '../src/lib/i18n';
+import { loadAllLanguages, LANGS, TRANSLATIONS } from '../src/lib/i18n';
 import type { DetectedIndicator } from '../src/types';
+
+// The five other languages live in their own files now. Load them first.
+await loadAllLanguages();
 
 interface Case {
   name: string;

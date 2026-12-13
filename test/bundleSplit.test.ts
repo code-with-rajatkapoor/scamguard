@@ -37,7 +37,20 @@ check('share image is named in the page', indexHtml.includes('/og-image.jpg'));
 check('share image is under 150 KB', statSync('public/og-image.jpg').size < 150 * 1024, statSync('public/og-image.jpg').size);
 check('page states its canonical address', indexHtml.includes('rel="canonical"'));
 const chartSource = readFileSync('src/components/AnalyticsDashboard.tsx', 'utf8');
+const i18nSource = readFileSync('src/lib/i18n.ts', 'utf8');
 check('the chart page imports no chart library', !/from\s+['"]recharts['"]/.test(chartSource));
+
+// Each language is its own file. English stays in the main file as the
+// fallback, and the other five load only when the user picks them.
+for (const code of ['en', 'hi', 'ta', 'te', 'bn', 'mr']) {
+  check(`language file exists: ${code}`, existsSync(`src/lib/i18n/${code}.ts`));
+}
+for (const code of ['hi', 'ta', 'te', 'bn', 'mr']) {
+  check(`i18n loads ${code} on demand`, i18nSource.includes(`import('./i18n/${code}')`), code);
+  check(`i18n has no static import of ${code}`, !i18nSource.includes(`from './i18n/${code}'`));
+}
+check('English stays in the main file', i18nSource.includes("from './i18n/en'"));
+check('i18n file is small now', statSync('src/lib/i18n.ts').size < 20 * 1024, statSync('src/lib/i18n.ts').size);
 
 const headerKeys = (vercel.headers ?? []).flatMap((h) => h.headers.map((x) => x.key));
 for (const key of ['Content-Security-Policy', 'X-Frame-Options', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy']) {

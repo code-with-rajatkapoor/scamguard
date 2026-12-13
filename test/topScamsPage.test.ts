@@ -6,8 +6,11 @@
 // page must not keep hard-coded English strings.
 
 import { readFileSync } from 'node:fs';
-import { LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, describeAgeFor, t, tCount } from '../src/lib/i18n';
+import { loadAllLanguages, LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, describeAgeFor, t, tCount } from '../src/lib/i18n';
 import { WINDOW_DAYS } from '../src/lib/topScams';
+
+// The five other languages live in their own files now. Load them first.
+await loadAllLanguages();
 
 const failures: string[] = [];
 let passed = 0;
