@@ -41,7 +41,6 @@ import HistoryPanel from './components/HistoryPanel';
 import { demoPresets, type DemoPreset } from './components/demoPresets';
 import QrScanner from './components/QrScanner';
 import QrUpload from './components/QrUpload';
-import ScreenshotScanner from './components/ScreenshotScanner';
 import PhotoScanner from './components/PhotoScanner';
 import UrlScanner from './components/UrlScanner';
 import VoiceInput from './components/VoiceInput';
@@ -1221,8 +1220,6 @@ export default function App() {
                   }
                 }}
               />
-
-              <ScreenshotScanner />
 
               <QrUpload />
 
