@@ -705,6 +705,9 @@ const WHATSAPP_GRAPH_VERSION = process.env.WHATSAPP_GRAPH_VERSION || "v21.0";
 const WHATSAPP_VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || "";
 const WHATSAPP_PHONE_ID = process.env.WHATSAPP_PHONE_ID || "";
 const WHATSAPP_APP_SECRET = process.env.WHATSAPP_APP_SECRET || "";
+// The one call to Meta. Tests replace this with a fake that records the
+// reply. Live code always uses the real Meta call below.
+let sendToMeta = null;
 
 // The detector rules live in TypeScript (src/lib/detector.ts) and cannot be
 // imported by this plain Node file. The small checks below mirror the most
@@ -746,6 +749,7 @@ function whatsappReplyText(text, lang) {
 }
 
 async function sendWhatsAppReply(to, text) {
+  if (sendToMeta) return sendToMeta(to, text);
   if (!WHATSAPP_TOKEN || !WHATSAPP_PHONE_ID) return false;
   const response = await fetch(
     `https://graph.facebook.com/${WHATSAPP_GRAPH_VERSION}/${WHATSAPP_PHONE_ID}/messages`,
@@ -795,26 +799,29 @@ app.post("/api/whatsapp/webhook", async (req, res) => {
     return res.status(401).json({ error: "Invalid signature." });
   }
 
-  // Reply to Meta at once, so Meta does not retry. Then do the check and
-  // send the WhatsApp reply before this request ends. On Vercel the work
-  // must finish inside the request, or the function can stop right after
-  // the 200 and the user never gets an answer.
-  res.status(200).send("EVENT_RECEIVED");
-
+  // Do the check and send the WhatsApp reply BEFORE the 200.
+  // On Vercel the function may stop as soon as the response is sent.
+  // Work after a sent response can be cut off, and the user never gets
+  // an answer. So Meta waits for this handler. Meta allows about 20
+  // seconds. The Meta call below times out after 15 seconds, so this
+  // handler always answers Meta in time.
   try {
     const payload = JSON.parse(raw.toString("utf8") || "{}");
     const entry = payload?.entry?.[0]?.changes?.[0]?.value;
     const message = entry?.messages?.[0];
     const from = message?.from;
     const forwarded = message?.text?.body || message?.caption || "";
-    if (!from || !forwarded.trim()) return;
-
-    const reply = whatsappReplyText(forwarded.slice(0, 10000), "en");
-    await sendWhatsAppReply(from, reply);
+    if (from && forwarded.trim()) {
+      const reply = whatsappReplyText(forwarded.slice(0, 10000), "en");
+      await sendWhatsAppReply(from, reply);
+    }
   } catch {
     // Nothing is logged with message text in it, on purpose. The user
-    // simply gets no reply this time, and Meta does not retry the event.
+    // simply gets no reply this time. The 200 below still stops Meta
+    // from retrying the same event again and again.
   }
+
+  return res.status(200).send("EVENT_RECEIVED");
 });
 
 // GET /api/whatsapp/status - a plain yes/no for the owner.
@@ -863,6 +870,12 @@ app.use((err, req, res, next) => {
     message: process.env.NODE_ENV === "development" ? err.message : undefined,
   });
 });
+
+// Test hook only: a test file sets this, records the reply, and checks it.
+// It is null in live use. No live code path sets it.
+export function setWhatsAppSender(fn) {
+  sendToMeta = fn;
+}
 
 // Export the app so a serverless entry (api/[...path].js) can use the same
 // routes. Nothing is copied: Vercel and the local server share this one app.

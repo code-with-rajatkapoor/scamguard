@@ -9,8 +9,10 @@ server settings. The check goes live with no code change.
 1. A person sends a suspicious message to your WhatsApp business number.
 2. Meta sends that message to your server at one web address:
    `https://scamguard-omega.vercel.app/api/whatsapp/webhook`
-3. Your server checks the message once, in memory, and sends back
-   one reply: safe, caution or danger, with a score.
+3. Your server checks the message once, in memory, sends back
+   one reply: safe, caution or danger, with a score, and only then
+   answers Meta. On Vercel the reply must go before the answer to
+   Meta, or the answer can be cut off and never arrive.
 4. No message is saved. No name or number is saved with the message.
 5. The website button "Check on WhatsApp" opens the same number.
 
