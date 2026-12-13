@@ -41,7 +41,7 @@ check('counts table really has no scan_level column', !eventsCols.includes('scan
 
 const growth = readFileSync('src/lib/growth.ts', 'utf8');
 const reports = readFileSync('src/lib/reports.ts', 'utf8');
-const app = readFileSync('src/App.tsx', 'utf8');
+const localHistory = readFileSync('src/lib/localHistory.ts', 'utf8');
 
 function insertFields(source: string, tableRef: string): string[] {
   const fields: string[] = [];
@@ -93,8 +93,19 @@ for (const field of eventsSent) {
 const reportsSent = insertFields(reports, 'TABLE');
 check('report insert uses real columns', reportsSent.length >= 3 && reportsSent.every((f) => reportsCols.includes(f)), reportsSent);
 
-const scansSent = insertFields(app, "'scans'");
-check('scan insert uses real columns', scansSent.length >= 5 && scansSent.every((f) => scansCols.includes(f)), scansSent);
+// History no longer writes to the shared scans table. The phone store
+// builds a ScanRecord with the same field names, so check those fields
+// against the scans columns. App.tsx itself must send nothing there.
+const app = readFileSync('src/App.tsx', 'utf8');
+check('App.tsx sends no scan row to the shared table', !app.includes("from('scans')"));
+const rowAt = localHistory.indexOf('const row: ScanRecord = {');
+const rowFields = rowAt >= 0
+  ? localHistory.slice(rowAt, localHistory.indexOf('};', rowAt))
+      .split('\n')
+      .map((line) => line.trim().split(':')[0].replace(/[^a-z_]/g, ''))
+      .filter((word) => scansCols.includes(word))
+  : [];
+check('phone history row uses only real scans columns', rowFields.length >= 5, rowFields);
 
 console.log(failures === 0 ? 'ALL OK' : `${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

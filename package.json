@@ -33,7 +33,8 @@
     "test:whatsapp-reply": "WHATSAPP_APP_SECRET=test-secret WHATSAPP_TOKEN=test-token WHATSAPP_PHONE_ID=123456 WHATSAPP_VERIFY_TOKEN=test-verify tsx test/whatsappReply.test.ts",
     "test:routing": "tsx test/vercelRouting.test.ts",
     "test:supabase-shape": "tsx test/supabaseShape.test.ts",
-    "test:policies": "tsx test/supabasePolicies.test.ts"
+    "test:policies": "tsx test/supabasePolicies.test.ts",
+    "test:local-history": "tsx test/localHistory.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

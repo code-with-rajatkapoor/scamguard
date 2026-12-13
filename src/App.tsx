@@ -21,7 +21,6 @@ import { ShieldCheck,
   ThumbsUp,
 } from 'lucide-react';
 import { analyzeText, MAX_INPUT_LENGTH } from './lib/detector';
-import { supabase } from './lib/supabase';
 import { buildHistoryCsv } from './lib/csv';
 import { buildShareText, whatsappShareUrl } from './lib/share';
 import {
@@ -47,7 +46,7 @@ import {
   type ReportKind,
 } from './lib/reports';
 import { HELPLINE_NUMBER, LANGS, REPORT_SITE_URL, aloneNote as aloneNoteText, helpSteps, loadLang, nextSteps, saveLang, reportedTimes, t, tLabel, tRule, type LangCode } from './lib/i18n';
-import { HISTORY_QUERY_LIMIT, loadedScanIds } from './lib/history';
+import { addLocalScan, clearLocalHistory, deleteLocalScan, loadLocalHistory } from './lib/localHistory';
 import { aloneKind, aloneNoteKey } from './lib/aloneCheck';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
 import RiskMeter from './components/RiskMeter';
@@ -350,12 +349,8 @@ export default function App() {
   const shareHandled = useRef(false);
 
   const fetchHistory = useCallback(async () => {
-    const { data, error } = await supabase.from('scans').select('*').order('created_at', { ascending: false }).limit(HISTORY_QUERY_LIMIT);
-    if (error) {
-      console.error('Failed to load history:', error);
-      return;
-    }
-    setHistory((data || []) as ScanRecord[]);
+    // History lives only on this device. Nothing is read from the network.
+    setHistory(loadLocalHistory());
   }, []);
 
   useEffect(() => {
@@ -379,7 +374,7 @@ export default function App() {
     trackCounter('scan', { level: resultData.riskLevel, lang });
 
     try {
-      const { error: dbError } = await supabase.from('scans').insert({
+      const saved = addLocalScan({
         input_text: text.trim(),
         risk_score: resultData.riskScore,
         risk_level: resultData.riskLevel,
@@ -387,15 +382,12 @@ export default function App() {
         summary: resultData.summary,
       });
 
-      if (dbError) {
-        console.error('Failed to save scan to database:', dbError);
-        setSaveError(true);
-      } else {
+      if (saved) {
         setSavedToHistory(true);
         fetchHistory();
       }
     } catch (error) {
-      console.error('Failed to analyze text:', error);
+      console.error('Failed to save scan on this device:', error);
     } finally {
       setAnalyzing(false);
     }
@@ -713,8 +705,7 @@ export default function App() {
 
   const handleDeleteHistory = useCallback(
     async (id: string) => {
-      const { error } = await supabase.from('scans').delete().eq('id', id);
-      if (!error) {
+      if (deleteLocalScan(id)) {
         setHistory((prev) => prev.filter((r) => r.id !== id));
       }
     },
@@ -722,18 +713,10 @@ export default function App() {
   );
 
   const handleClearAllHistory = useCallback(async (): Promise<boolean> => {
-    // Delete only the scans now loaded, by their ids. The list holds at
-    // most 50 rows, so one call removes exactly what the user sees.
-    const ids = loadedScanIds(history);
-    if (ids.length === 0) return false;
+    // History is only on this device, so clear removes the stored list.
     try {
-      const { error } = await supabase.from('scans').delete().in('id', ids);
-      if (error) {
-        console.error('Failed to clear history:', error);
-        return false;
-      }
-      const gone = new Set(ids);
-      setHistory((prev) => prev.filter((record) => !gone.has(record.id)));
+      clearLocalHistory();
+      setHistory([]);
       setSavedToHistory(false);
       setSaveError(false);
       return true;
@@ -741,7 +724,7 @@ export default function App() {
       console.error('Failed to clear history:', error);
       return false;
     }
-  }, [history]);
+  }, []);
 
   const handleClear = useCallback(() => {
     setInputText('');

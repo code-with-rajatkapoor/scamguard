@@ -81,7 +81,8 @@ check('events insert policy has the fixed-value checks', has(eventsFile, "event 
 // --- the app does not need what the rules now block --------------------------
 const app = readFileSync('src/App.tsx', 'utf8');
 const reportsApp = readFileSync('src/lib/reports.ts', 'utf8');
-check('app reads scan rows and deletes by id only', has(app, "from('scans').select('*')") && (has(app, ".eq('id', id)") || has(app, '.eq("id", id)')));
+check('app never touches the shared scans table', !has(app, "from('scans')"));
+check('app history comes from the phone-only store', has(app, 'loadLocalHistory') && has(app, 'addLocalScan') && has(app, 'clearLocalHistory'));
 check('app never selects scan_level from reports', !reportsApp.includes("select('scan_level") && !reportsApp.includes('scan_level,'));
 
 // --- no secret key anywhere in the repo --------------------------------------
