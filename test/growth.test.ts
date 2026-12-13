@@ -9,6 +9,7 @@ import {
   familyWarningUrl,
   isCounterEvent,
   isFeedbackVerdict,
+  normaliseWhatsappNumber,
   whatsappCheckUrl,
 } from '../src/lib/growth';
 import { GUIDE_SLUGS, guideKeys, isGuideSlug } from '../src/lib/guides';
@@ -90,6 +91,12 @@ check('whatsapp check url strips spaces and plus', whatsappCheckUrl(waNumber, 'e
 check('danger text still 100', danger.riskScore === 100 && danger.riskLevel === 'danger', danger.riskScore);
 check('caution text still 32', caution.riskScore === 32 && caution.riskLevel === 'caution', caution.riskScore);
 check('safe text still safe', safe.riskLevel === 'safe' && safe.riskScore < 30, safe.riskScore);
+
+
+// --- WhatsApp number normalising (build setting and phone fallback) ----------
+check('normalise keeps country code digits', normaliseWhatsappNumber('+91 98765 43210') === '919876543210');
+check('normalise refuses a short value', normaliseWhatsappNumber('12345') === '');
+check('normalise refuses an over-long value', normaliseWhatsappNumber('1234567890123456') === '');
 
 console.log(failures === 0 ? 'ALL OK' : `${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

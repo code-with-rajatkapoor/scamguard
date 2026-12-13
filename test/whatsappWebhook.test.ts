@@ -38,6 +38,13 @@ async function run() {
   });
   check('POST webhook is never 200 without setup', signedRes.status !== 200, signedRes.status);
 
+  // Status route: says which settings are missing, never a value.
+  const statusRes = await fetch(`${base}/api/whatsapp/status`);
+  const statusBody = await statusRes.json();
+  check('status route answers 200', statusRes.status === 200, statusRes.status);
+  check('status route names the missing settings', Array.isArray(statusBody.missing) && statusBody.missing.length >= 1, statusBody.missing);
+  check('status route prints no secret value', !JSON.stringify(statusBody).includes('secret'), statusBody);
+
   // The old routes still answer, so the webhook did not break the server.
   const notFound = await fetch(`${base}/api/definitely-not-a-route`);
   check('unknown api route still 404', notFound.status === 404, notFound.status);

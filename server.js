@@ -64,7 +64,15 @@ app.set("trust proxy", 1);
 // instance keeps its own counter, so the real limit is "100 requests per 15
 // minutes per instance", not a global 100. That is acceptable for this app; a
 // shared limit would need an external store (for example Redis).
-app.use("/api", rateLimiter);
+app.use("/api", (req, res, next) => {
+  // The WhatsApp webhook is called by Meta, not by a browser, and Meta can
+  // retry one event. The normal API limit would block those retries, so
+  // this one path skips the limiter. Its own checks are the signature
+  // check in the handler and the facts that only Meta knows the app
+  // secret and the verify token.
+  if (req.path === "/whatsapp/webhook") return next();
+  return rateLimiter(req, res, next);
+});
 
 // Request logging (skip health checks)
 app.use(morgan("combined", { skip: (req) => req.path === "/health" }));
@@ -693,6 +701,7 @@ app.post("/api/analyze-bulk", async (req, res) => {
 // is not ready, and the website tells the user to paste the message there.
 
 const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN || "";
+const WHATSAPP_GRAPH_VERSION = process.env.WHATSAPP_GRAPH_VERSION || "v21.0";
 const WHATSAPP_VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || "";
 const WHATSAPP_PHONE_ID = process.env.WHATSAPP_PHONE_ID || "";
 const WHATSAPP_APP_SECRET = process.env.WHATSAPP_APP_SECRET || "";
@@ -739,7 +748,7 @@ function whatsappReplyText(text, lang) {
 async function sendWhatsAppReply(to, text) {
   if (!WHATSAPP_TOKEN || !WHATSAPP_PHONE_ID) return false;
   const response = await fetch(
-    `https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_ID}/messages`,
+    `https://graph.facebook.com/${WHATSAPP_GRAPH_VERSION}/${WHATSAPP_PHONE_ID}/messages`,
     {
       method: "POST",
       headers: {
@@ -786,6 +795,10 @@ app.post("/api/whatsapp/webhook", async (req, res) => {
     return res.status(401).json({ error: "Invalid signature." });
   }
 
+  // Reply to Meta at once, so Meta does not retry. Then do the check and
+  // send the WhatsApp reply before this request ends. On Vercel the work
+  // must finish inside the request, or the function can stop right after
+  // the 200 and the user never gets an answer.
   res.status(200).send("EVENT_RECEIVED");
 
   try {
@@ -799,9 +812,24 @@ app.post("/api/whatsapp/webhook", async (req, res) => {
     const reply = whatsappReplyText(forwarded.slice(0, 10000), "en");
     await sendWhatsAppReply(from, reply);
   } catch {
-    // The 200 above already stopped Meta retrying. Nothing is logged
-    // with message text in it, on purpose.
+    // Nothing is logged with message text in it, on purpose. The user
+    // simply gets no reply this time, and Meta does not retry the event.
   }
+});
+
+// GET /api/whatsapp/status - a plain yes/no for the owner.
+// It says only whether the keys are set. It never prints a key value.
+app.get("/api/whatsapp/status", (req, res) => {
+  const ready = Boolean(WHATSAPP_TOKEN && WHATSAPP_PHONE_ID && WHATSAPP_APP_SECRET && WHATSAPP_VERIFY_TOKEN);
+  res.json({
+    ready,
+    missing: [
+      ...(!WHATSAPP_TOKEN ? ["WHATSAPP_TOKEN"] : []),
+      ...(!WHATSAPP_PHONE_ID ? ["WHATSAPP_PHONE_ID"] : []),
+      ...(!WHATSAPP_APP_SECRET ? ["WHATSAPP_APP_SECRET"] : []),
+      ...(!WHATSAPP_VERIFY_TOKEN ? ["WHATSAPP_VERIFY_TOKEN"] : []),
+    ],
+  });
 });
 
 app.use((req, res) => {

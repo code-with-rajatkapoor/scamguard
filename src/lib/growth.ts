@@ -23,6 +23,14 @@ const VISITOR_KEY = 'scamguard:visitor';
 const FEEDBACK_SENT_KEY = 'scamguard:feedback-sent';
 const WHATSAPP_NUMBER_KEY = 'scamguard:whatsapp-number';
 
+// The public number the website button opens. It is a public business
+// number, not a secret, so it may live in build settings. Empty means the
+// WhatsApp check is not live yet and the site shows the honest note.
+const WHATSAPP_CHECK_NUMBER =
+  typeof import.meta !== 'undefined' && import.meta.env?.VITE_WHATSAPP_CHECK_NUMBER
+    ? String(import.meta.env.VITE_WHATSAPP_CHECK_NUMBER)
+    : '';
+
 // ---------------------------------------------------------------------------
 // Family warning link
 // ---------------------------------------------------------------------------
@@ -161,15 +169,25 @@ export async function sendFeedback(verdict: FeedbackVerdict, level: string | nul
 // WhatsApp check number (set later by the owner; empty means "not ready yet")
 // ---------------------------------------------------------------------------
 
-/** The business WhatsApp number, digits only, or '' until it is set. */
+/** Keep only digits, and only a plausible phone length. */
+export function normaliseWhatsappNumber(value: string): string {
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 10 && digits.length <= 15 ? digits : '';
+}
+
+/**
+ * The business WhatsApp number, digits only, or '' until it is set.
+ * Order: the build setting first (same number for every visitor), then a
+ * number saved on this phone (used only for local testing).
+ */
 export function whatsappCheckNumber(): string {
+  const configured = normaliseWhatsappNumber(WHATSAPP_CHECK_NUMBER);
+  if (configured) return configured;
   try {
-    const saved = window.localStorage.getItem(WHATSAPP_NUMBER_KEY)?.replace(/\D/g, '') ?? '';
-    if (saved.length >= 10 && saved.length <= 15) return saved;
+    return normaliseWhatsappNumber(window.localStorage.getItem(WHATSAPP_NUMBER_KEY) ?? '');
   } catch {
-    // No storage: fall through to not-ready.
+    return '';
   }
-  return '';
 }
 
 /** Deep link that opens WhatsApp to the checker number with a help text ready. */
