@@ -19,7 +19,7 @@ import { ShieldCheck,
 import { analyzeText, MAX_INPUT_LENGTH } from './lib/detector';
 import { supabase } from './lib/supabase';
 import { buildHistoryCsv } from './lib/csv';
-import { buildShareText } from './lib/share';
+import { buildShareText, whatsappShareUrl } from './lib/share';
 import { readShareTarget } from './lib/shareTarget';
 import {
   canSubmitReport,
@@ -1020,6 +1020,17 @@ export default function App() {
                       )}
 
                       <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
+                        {result.riskLevel === 'danger' && (
+                          <a
+                            href={whatsappShareUrl(result, lang)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-green-500"
+                          >
+                            <MessageSquare className="h-4 w-4" />
+                            {t(lang, 'share_whatsapp')}
+                          </a>
+                        )}
                         <button
                           onClick={handleShare}
                           className="btn btn-secondary flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition-all hover:bg-indigo-500/10 hover:border-indigo-500/30"

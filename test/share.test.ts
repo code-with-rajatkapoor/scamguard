@@ -4,7 +4,8 @@
 // for four cases: a danger result, a safe result, a result with no reason, and
 // a result with a very long reason.
 
-import { buildShareText } from '../src/lib/share';
+import { buildShareText, whatsappShareUrl } from '../src/lib/share';
+import { LANGS, TRANSLATIONS } from '../src/lib/i18n';
 import type { DetectedIndicator } from '../src/types';
 
 interface Case {
@@ -141,3 +142,39 @@ if (failures.length) {
 } else {
   console.log('All share tests passed.');
 }
+
+// WhatsApp link: one tap opens WhatsApp with the warning text typed in.
+// It must carry the same short warning as buildShareText, encoded, with no
+// phone number, so WhatsApp asks the user who to send it to.
+
+const dangerResult = { riskLevel: 'danger' as const, riskScore: 82, indicators: [indicator('high', 'URGENT')] };
+const dangerText = buildShareText(dangerResult);
+const waUrl = whatsappShareUrl(dangerResult);
+const waPrefix = 'https://wa.me/?text=';
+const waOk =
+  waUrl.startsWith(waPrefix) &&
+  decodeURIComponent(waUrl.slice(waPrefix.length)) === dangerText &&
+  !waUrl.includes(' ScamGuard:') &&
+  waUrl.includes(encodeURIComponent('ScamGuard: DANGER'));
+console.log(`[${waOk ? 'PASS' : 'FAIL'}] WhatsApp link carries the warning text out=${JSON.stringify(waUrl.slice(0, 120))}...`);
+if (!waOk) failures.push(`WhatsApp link: got ${JSON.stringify(waUrl)}`);
+
+// Special letters (%, &, +, emoji-free text, Hindi words) survive the round trip.
+const hindiText = buildShareText(dangerResult, 'hi');
+const hindiUrl = whatsappShareUrl(dangerResult, 'hi');
+const hindiOk = decodeURIComponent(hindiUrl.slice(waPrefix.length)) === hindiText && hindiText.length <= 200 && !hindiUrl.includes(' ');
+console.log(`[${hindiOk ? 'PASS' : 'FAIL'}] WhatsApp link in Hindi is encoded and short out=${JSON.stringify(hindiText.slice(0, 80))}`);
+if (!hindiOk) failures.push(`WhatsApp Hindi link: got ${JSON.stringify(hindiUrl.slice(0, 160))}`);
+
+// No level or score still gives a plain, verdict-free link.
+const genericUrl = whatsappShareUrl({});
+const genericOk = genericUrl === waPrefix + encodeURIComponent('ScamGuard: check a message for scam signs free: https://scamguard-omega.vercel.app');
+console.log(`[${genericOk ? 'PASS' : 'FAIL'}] WhatsApp link with no verdict stays plain`);
+if (!genericOk) failures.push(`WhatsApp generic link: got ${JSON.stringify(genericUrl)}`);
+
+// The WhatsApp button label exists in all six languages.
+const labelOk = LANGS.every((l) => typeof TRANSLATIONS[l.code]?.share_whatsapp === 'string' && TRANSLATIONS[l.code].share_whatsapp.includes('WhatsApp'));
+console.log(`[${labelOk ? 'PASS' : 'FAIL'}] WhatsApp label in all 6 languages`);
+if (!labelOk) failures.push('WhatsApp label missing in a language');
+
+if (failures.length) process.exitCode = 1;

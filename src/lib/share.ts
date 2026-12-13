@@ -105,3 +105,13 @@ export function buildShareText(
     trimmed
   )}${t(lang, 'check_message_free')}: ${SHARE_URL}`;
 }
+
+/**
+ * Link that opens WhatsApp with the warning text typed in.
+ * One tap here drops the user straight into WhatsApp to pick a person
+ * and send. WhatsApp reads the text from the address, so it is encoded.
+ * No phone number is used, so WhatsApp asks who to send it to.
+ */
+export function whatsappShareUrl(result: ShareResultInput | null | undefined, lang: LangCode = 'en'): string {
+  return `https://wa.me/?text=${encodeURIComponent(buildShareText(result, lang))}`;
+}

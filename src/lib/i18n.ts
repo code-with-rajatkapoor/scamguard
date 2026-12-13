@@ -50,6 +50,7 @@ const EN: Record<string, string> = {
   reported_thanks: 'Reported, thank you',
   reporting: 'Reporting...',
   share_warning: 'Share this warning',
+  share_whatsapp: 'Send warning on WhatsApp',
   copied: 'Copied',
   check_message: 'Check a message',
   check_message_free: 'Check a message free',
@@ -125,6 +126,7 @@ const HI: Record<string, string> = {
   reported_thanks: 'रिपोर्ट हो गया, धन्यवाद',
   reporting: 'रिपोर्ट हो रहा है...',
   share_warning: 'यह चेतावनी साझा करें',
+  share_whatsapp: 'WhatsApp पर चेतावनी भेजें',
   copied: 'कॉपी हो गया',
   check_message: 'संदेश जाँचें',
   check_message_free: 'कोई भी संदेश मुफ्त जाँचें',
@@ -200,6 +202,7 @@ const TA: Record<string, string> = {
   reported_thanks: 'புகார் பதிவானது, நன்றி',
   reporting: 'புகார் அனுப்பப்படுகிறது...',
   share_warning: 'இந்த எச்சரிக்கையைப் பகிருங்கள்',
+  share_whatsapp: 'WhatsApp-இல் எச்சரிக்கை அனுப்புங்கள்',
   copied: 'நகலெடுக்கப்பட்டது',
   check_message: 'செய்தியைச் சரிபார்க்கவும்',
   check_message_free: 'எந்தச் செய்தியையும் இலவசமாகச் சரிபார்க்கவும்',
@@ -275,6 +278,7 @@ const TE: Record<string, string> = {
   reported_thanks: 'నివేదించబడింది, ధన్యవాదాలు',
   reporting: 'నివేదన పంపబడుతోంది...',
   share_warning: 'ఈ హెచ్చరికను పంచుకోండి',
+  share_whatsapp: 'WhatsApp లో హెచ్చరిక పంపండి',
   copied: 'కాపీ అయింది',
   check_message: 'సందేశాన్ని తనిఖీ చేయండి',
   check_message_free: 'ఏ సందేశాన్నైనా ఉచితంగా తనిఖీ చేయండి',
@@ -350,6 +354,7 @@ const BN: Record<string, string> = {
   reported_thanks: 'রিপোর্ট হয়েছে, ধন্যবাদ',
   reporting: 'রিপোর্ট পাঠানো হচ্ছে...',
   share_warning: 'এই সতর্কতা শেয়ার করুন',
+  share_whatsapp: 'WhatsApp-এ সতর্কতা পাঠান',
   copied: 'কপি হয়েছে',
   check_message: 'বার্তা যাচাই করুন',
   check_message_free: 'যেকোনো বার্তা বিনামূল্যে যাচাই করুন',
@@ -425,6 +430,7 @@ const MR: Record<string, string> = {
   reported_thanks: 'रिपोर्ट झाले, धन्यवाद',
   reporting: 'रिपोर्ट पाठवला जात आहे...',
   share_warning: 'ही चेतावणी शेअर करा',
+  share_whatsapp: 'WhatsApp वर चेतावणी पाठवा',
   copied: 'कॉपी झाले',
   check_message: 'संदेश तपासा',
   check_message_free: 'कोणताही संदेश मोफत तपासा',
@@ -486,7 +492,7 @@ export const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
 };
 
 /** Latin words allowed inside a non-English string. */
-export const LATIN_ALLOW_LIST = ['ScamGuard', 'UPI', 'SMS', 'cybercrime.gov.in'];
+export const LATIN_ALLOW_LIST = ['ScamGuard', 'UPI', 'SMS', 'cybercrime.gov.in', 'WhatsApp'];
 
 export const DEFAULT_LANG: LangCode = 'en';
 
