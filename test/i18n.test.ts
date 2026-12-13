@@ -4,7 +4,7 @@
 // every language, in native script only, and a missing key must fall back to
 // English instead of showing a blank or a raw key name.
 
-import { LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, nextSteps, reportedTimes, t } from '../src/lib/i18n';
+import { HELPLINE_NUMBER, LANGS, LATIN_ALLOW_LIST, REPORT_SITE_URL, TRANSLATIONS, helpSteps, nextSteps, reportedTimes, t } from '../src/lib/i18n';
 
 const failures: string[] = [];
 const nonEnglish = LANGS.filter((language) => language.code !== 'en');
@@ -148,3 +148,29 @@ if (failures.length) {
 } else {
   console.log('All i18n tests passed.');
 }
+
+// 7. Help steps after danger: danger only, three steps, helpline 1930 and
+// the report site, in every language. The site is a real address, so it
+// stays in Latin script. It is the one allowed Latin word in this block.
+let helpOk = true;
+for (const language of LANGS) {
+  const danger = helpSteps(language.code, 'danger');
+  const ok =
+    danger.length === 3 &&
+    helpSteps(language.code, 'caution').length === 0 &&
+    helpSteps(language.code, 'safe').length === 0 &&
+    helpSteps(language.code, 'unknown').length === 0 &&
+    danger.every((step, index) => step === TRANSLATIONS[language.code][`help_step_${index + 1}`]) &&
+    HELPLINE_NUMBER === '1930' &&
+    danger[0].includes('1930') &&
+    REPORT_SITE_URL === 'https://cybercrime.gov.in/' &&
+    t(language.code, 'help_report').includes('cybercrime.gov.in') &&
+    t(language.code, 'help_call_now').includes('1930') &&
+    t(language.code, 'help_heading').trim() !== '' &&
+    t(language.code, 'help_intro').trim() !== '';
+  console.log(`[${ok ? 'PASS' : 'FAIL'}] ${language.english.padEnd(8)} help steps danger=${danger.length}`);
+  if (!ok) { helpOk = false; failures.push(`${language.english}: help steps are wrong`); }
+}
+console.log(`[${helpOk ? 'PASS' : 'FAIL'}] help steps in all 6 languages, danger only`);
+// Note: ensure process exits non-zero if help steps fail.
+if (!helpOk) process.exitCode = 1;

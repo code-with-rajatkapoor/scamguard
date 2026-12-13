@@ -81,6 +81,13 @@ const EN: Record<string, string> = {
   next_step_danger_1: 'Do not pay, reply, or tap any link in this message.',
   next_step_danger_2: 'Block the sender and do not call the number in the message.',
   next_step_danger_3: 'If you already paid or shared a code, call your bank now.',
+  help_heading: 'Get help now',
+  help_intro: 'If money was taken or a code was shared, act fast. Every minute counts.',
+  help_step_1: 'Call the national cyber crime helpline on 1930. It is free, and you can call any time.',
+  help_step_2: 'Call your bank and ask them to stop the payment and block the account.',
+  help_step_3: 'Keep the message. Do not delete it. It is proof.',
+  help_report: 'You can also report online at cybercrime.gov.in.',
+  help_call_now: 'Call 1930 now',
   photo_button: 'Check a photo',
   photo_heading: 'Check a photo of a message',
   photo_hint: 'Take a photo of the message, or pick one from your phone. We read the words and check them.',
@@ -149,6 +156,13 @@ const HI: Record<string, string> = {
   next_step_danger_1: 'इस संदेश में पैसे न भेजें, जवाब न दें और कोई लिंक न दबाएँ।',
   next_step_danger_2: 'भेजने वाले को ब्लॉक करें और संदेश में दिया नंबर न मिलाएँ।',
   next_step_danger_3: 'अगर आपने पैसे भेजे हैं या कोड साझा किया है, तो अभी बैंक को कॉल करें।',
+  help_heading: 'अभी मदद लें',
+  help_intro: 'अगर पैसे कटे हैं या कोड साझा हुआ है, तो तुरंत कदम उठाएँ। हर मिनट कीमती है।',
+  help_step_1: 'राष्ट्रीय साइबर अपराध हेल्पलाइन 1930 पर कॉल करें। यह मुफ्त है और कभी भी कॉल कर सकते हैं।',
+  help_step_2: 'अपने बैंक को कॉल करें और भुगतान रोकने व खाता ब्लॉक करने को कहें।',
+  help_step_3: 'संदेश रखें। उसे मिटाएँ नहीं। यही सबूत है।',
+  help_report: 'आप cybercrime.gov.in पर ऑनलाइन भी रिपोर्ट कर सकते हैं।',
+  help_call_now: 'अभी 1930 पर कॉल करें',
   photo_button: 'फ़ोटो जाँचें',
   photo_heading: 'संदेश की फ़ोटो जाँचें',
   photo_hint: 'संदेश की फ़ोटो लें या फोन से चुनें। हम शब्द पढ़कर जाँचेंगे।',
@@ -217,6 +231,13 @@ const TA: Record<string, string> = {
   next_step_danger_1: 'இந்தச் செய்தியில் பணம் அனுப்பாதீர்கள், பதிலளிக்காதீர்கள், எந்த இணைப்பையும் தட்டாதீர்கள்.',
   next_step_danger_2: 'அனுப்புநரைத் தடுக்கவும், செய்தியில் உள்ள எண்ணை அழைக்காதீர்கள்.',
   next_step_danger_3: 'ஏற்கனவே பணம் அனுப்பியிருந்தால் அல்லது குறியீட்டைப் பகிர்ந்திருந்தால், இப்போதே வங்கியை அழைக்கவும்.',
+  help_heading: 'இப்போதே உதவி பெறவும்',
+  help_intro: 'பணம் போயிருந்தால் அல்லது குறியீடு பகிரப்பட்டிருந்தால், விரைவாகச் செயல்படுங்கள். ஒவ்வொரு நிமிடமும் முக்கியம்.',
+  help_step_1: 'தேசிய சைபர் குற்ற உதவி எண் 1930-க்கு அழைக்கவும். இது இலவசம், எப்போதும் அழைக்கலாம்.',
+  help_step_2: 'உங்கள் வங்கியை அழைத்து, பணம் செலுத்துவதை நிறுத்தி கணக்கைத் தடுக்கச் சொல்லுங்கள்.',
+  help_step_3: 'செய்தியை வைத்திருங்கள். அழிக்காதீர்கள். அதுவே சான்று.',
+  help_report: 'நீங்கள் cybercrime.gov.in-இல் ஆன்லைனிலும் புகார் அளிக்கலாம்.',
+  help_call_now: 'இப்போதே 1930-க்கு அழைக்கவும்',
   photo_button: 'புகைப்படத்தைச் சரிபார்க்கவும்',
   photo_heading: 'செய்தியின் புகைப்படத்தைச் சரிபார்க்கவும்',
   photo_hint: 'செய்தியின் புகைப்படத்தை எடுக்கவும் அல்லது தொலைபேசியிலிருந்து தேர்வு செய்யவும். சொற்களைப் படித்துச் சரிபார்க்கிறோம்.',
@@ -285,6 +306,13 @@ const TE: Record<string, string> = {
   next_step_danger_1: 'ఈ సందేశంలో డబ్బు పంపవద్దు, జవాబు ఇవ్వవద్దు, ఏ లింక్‌నూ నొక్కవద్దు.',
   next_step_danger_2: 'పంపినవారిని బ్లాక్ చేయండి, సందేశంలోని నంబర్‌కు కాల్ చేయవద్దు.',
   next_step_danger_3: 'ఇప్పటికే డబ్బు పంపినట్లయితే లేదా కోడ్‌ను పంచుకున్నట్లయితే, ఇప్పుడే బ్యాంకుకు కాల్ చేయండి.',
+  help_heading: 'ఇప్పుడే సహాయం పొందండి',
+  help_intro: 'డబ్బు పోయినా లేదా కోడ్ పంచుకున్నా, త్వరగా చర్య తీసుకోండి. ప్రతి నిమిషం విలువైనది.',
+  help_step_1: 'జాతీయ సైబర్ నేర హెల్ప్‌లైన్ 1930కి కాల్ చేయండి. ఇది ఉచితం, ఎప్పుడైనా కాల్ చేయవచ్చు.',
+  help_step_2: 'మీ బ్యాంకుకు కాల్ చేసి చెల్లింపు ఆపమని, ఖాతాను బ్లాక్ చేయమని అడగండి.',
+  help_step_3: 'సందేశాన్ని ఉంచుకోండి. తుడిచివేయవద్దు. అదే సాక్ష్యం.',
+  help_report: 'మీరు cybercrime.gov.in లో ఆన్‌లైన్‌లో కూడా నివేదించవచ్చు.',
+  help_call_now: 'ఇప్పుడే 1930కి కాల్ చేయండి',
   photo_button: 'ఫోటోను తనిఖీ చేయండి',
   photo_heading: 'సందేశం ఫోటోను తనిఖీ చేయండి',
   photo_hint: 'సందేశం ఫోటోను తీయండి లేదా ఫోన్ నుండి ఎంచుకోండి. మేము పదాలను చదివి తనిఖీ చేస్తాము.',
@@ -353,6 +381,13 @@ const BN: Record<string, string> = {
   next_step_danger_1: 'এই বার্তায় টাকা পাঠাবেন না, উত্তর দেবেন না, কোনো লিংকে চাপ দেবেন না।',
   next_step_danger_2: 'প্রেরককে ব্লক করুন এবং বার্তার নম্বরে কল করবেন না।',
   next_step_danger_3: 'যদি ইতিমধ্যে টাকা পাঠিয়ে থাকেন বা কোড শেয়ার করে থাকেন, এখনই ব্যাংকে কল করুন।',
+  help_heading: 'এখনই সাহায্য নিন',
+  help_intro: 'যদি টাকা কেটে থাকে বা কোড শেয়ার হয়ে থাকে, দ্রুত পদক্ষেপ নিন। প্রতি মিনিট মূল্যবান।',
+  help_step_1: 'জাতীয় সাইবার অপরাধ হেল্পলাইন 1930-এ কল করুন। এটি বিনামূল্যে, যেকোনো সময় কল করতে পারেন।',
+  help_step_2: 'আপনার ব্যাংকে কল করে পেমেন্ট বন্ধ করতে ও অ্যাকাউন্ট ব্লক করতে বলুন।',
+  help_step_3: 'বার্তাটি রেখে দিন। মুছে ফেলবেন না। এটাই প্রমাণ।',
+  help_report: 'আপনি cybercrime.gov.in-এ অনলাইনেও রিপোর্ট করতে পারেন।',
+  help_call_now: 'এখনই 1930-এ কল করুন',
   photo_button: 'ছবি যাচাই করুন',
   photo_heading: 'বার্তার ছবি যাচাই করুন',
   photo_hint: 'বার্তার ছবি তুলুন বা ফোন থেকে বেছে নিন। আমরা শব্দ পড়ে যাচাই করব।',
@@ -421,6 +456,13 @@ const MR: Record<string, string> = {
   next_step_danger_1: 'या संदेशात पैसे पाठवू नका, उत्तर देऊ नका आणि कोणतीही लिंक दाबू नका.',
   next_step_danger_2: 'पाठवणाऱ्याला ब्लॉक करा आणि संदेशातील क्रमांकावर फोन करू नका.',
   next_step_danger_3: 'जर तुम्ही आधीच पैसे पाठवले असतील किंवा कोड शेअर केला असेल, तर आत्ताच बँकेला फोन करा.',
+  help_heading: 'आता मदत घ्या',
+  help_intro: 'जर पैसे गेले असतील किंवा कोड शेअर झाला असेल, तर लगेच पावले उचला. प्रत्येक मिनिट महत्त्वाचा आहे.',
+  help_step_1: 'राष्ट्रीय सायबर गुन्हा हेल्पलाइन 1930 वर कॉल करा. हे मोफत आहे आणि कधीही कॉल करू शकता.',
+  help_step_2: 'तुमच्या बँकेला कॉल करून पेमेंट थांबवायला आणि खाते ब्लॉक करायला सांगा.',
+  help_step_3: 'संदेश ठेवा. तो पुसू नका. तोच पुरावा आहे.',
+  help_report: 'तुम्ही cybercrime.gov.in वर ऑनलाइनही रिपोर्ट करू शकता.',
+  help_call_now: 'आत्ताच 1930 वर कॉल करा',
   photo_button: 'फोटो तपासा',
   photo_heading: 'संदेशाचा फोटो तपासा',
   photo_hint: 'संदेशाचा फोटो काढा किंवा फोनमधून निवडा. आम्ही शब्द वाचून तपासू.',
@@ -444,7 +486,7 @@ export const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
 };
 
 /** Latin words allowed inside a non-English string. */
-export const LATIN_ALLOW_LIST = ['ScamGuard', 'UPI', 'SMS'];
+export const LATIN_ALLOW_LIST = ['ScamGuard', 'UPI', 'SMS', 'cybercrime.gov.in'];
 
 export const DEFAULT_LANG: LangCode = 'en';
 
@@ -493,6 +535,21 @@ export function reportedTimes(lang: LangCode, n: number): string {
 export function nextSteps(lang: LangCode, level: string): string[] {
   if (level !== 'caution' && level !== 'danger') return [];
   return [1, 2, 3].map((step) => t(lang, `next_step_${level}_${step}`));
+}
+
+/** The national helpline shown after a danger result. Digits only, so dialling works. */
+export const HELPLINE_NUMBER = '1930';
+
+/** The official place to report a cyber crime online. */
+export const REPORT_SITE_URL = 'https://cybercrime.gov.in/';
+
+/**
+ * Help steps shown after a danger result only. Caution is a warning.
+ * Danger may mean money is gone, so the user gets help steps too.
+ */
+export function helpSteps(lang: LangCode, level: string): string[] {
+  if (level !== 'danger') return [];
+  return [1, 2, 3].map((step) => t(lang, `help_step_${step}`));
 }
 
 /** The saved language, or English. */

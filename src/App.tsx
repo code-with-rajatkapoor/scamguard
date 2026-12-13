@@ -31,7 +31,7 @@ import {
   submitReport,
   type ReportKind,
 } from './lib/reports';
-import { LANGS, loadLang, nextSteps, saveLang, reportedTimes, t, type LangCode } from './lib/i18n';
+import { HELPLINE_NUMBER, LANGS, REPORT_SITE_URL, helpSteps, loadLang, nextSteps, saveLang, reportedTimes, t, type LangCode } from './lib/i18n';
 import { HISTORY_QUERY_LIMIT } from './lib/history';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
 import RiskMeter from './components/RiskMeter';
@@ -951,6 +951,38 @@ export default function App() {
                               <li key={step}>{step}</li>
                             ))}
                           </ol>
+                        </div>
+                      )}
+
+                      {result.riskLevel === 'danger' && (
+                        <div className="rounded-xl border border-red-900/60 bg-red-950/30 p-4">
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-red-300">
+                            {t(lang, 'help_heading')}
+                          </h3>
+                          <p className="mt-2 text-slate-300">{t(lang, 'help_intro')}</p>
+                          <ol className="mt-2 list-decimal space-y-1 pl-5 text-slate-300">
+                            {helpSteps(lang, result.riskLevel).map((step) => (
+                              <li key={step}>{step}</li>
+                            ))}
+                          </ol>
+                          <p className="mt-3 text-slate-300">
+                            {t(lang, 'help_report').replace('cybercrime.gov.in', '')}{' '}
+                            <a
+                              href={REPORT_SITE_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold text-cyan-300 underline hover:text-cyan-200"
+                            >
+                              cybercrime.gov.in
+                            </a>
+                          </p>
+                          <a
+                            href={`tel:${HELPLINE_NUMBER}`}
+                            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500"
+                          >
+                            <Phone className="h-4 w-4" />
+                            {t(lang, 'help_call_now')}
+                          </a>
                         </div>
                       )}
 
