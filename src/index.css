@@ -742,3 +742,9 @@ body {
   0% { transform: translateY(0); }
   100% { transform: translateY(-20px); }
 }
+
+/* ===== Poster print: only the poster card prints ===== */
+@media print {
+  .poster-screen-only, header, footer, .poster-no-print { display: none !important; }
+  #poster-card { box-shadow: none !important; border-color: #000 !important; }
+}

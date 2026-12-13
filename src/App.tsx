@@ -17,11 +17,23 @@ import { ShieldCheck,
   Download,
   Volume2,
   Square,
+  ThumbsDown,
+  ThumbsUp,
 } from 'lucide-react';
 import { analyzeText, MAX_INPUT_LENGTH } from './lib/detector';
 import { supabase } from './lib/supabase';
 import { buildHistoryCsv } from './lib/csv';
 import { buildShareText, whatsappShareUrl } from './lib/share';
+import {
+  familyWarningUrl,
+  feedbackAlreadySent,
+  markFeedbackSent,
+  sendFeedback,
+  trackCounter,
+  whatsappCheckNumber,
+  whatsappCheckUrl,
+  type FeedbackVerdict,
+} from './lib/growth';
 import { SPEECH_RATE, buildSpokenResult, speechLangFor } from './lib/speakResult';
 import { readShareTarget } from './lib/shareTarget';
 import {
@@ -326,6 +338,8 @@ export default function App() {
   const [analysisProgress, setAnalysisProgress] = useState(0);
   const [exportingCsv, setExportingCsv] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [feedbackSent, setFeedbackSent] = useState<boolean>(() => feedbackAlreadySent());
+  const [whatsappNumber] = useState<string>(() => whatsappCheckNumber());
   const [reportCounts, setReportCounts] = useState<Record<string, number>>({});
   const [reportedMap, setReportedMap] = useState<Record<string, boolean>>({});
   const [reporting, setReporting] = useState<Record<string, boolean>>({});
@@ -362,6 +376,7 @@ export default function App() {
 
     const resultData = analyzeText(text);
     setResult(resultData);
+    trackCounter('scan', { level: resultData.riskLevel, lang });
 
     try {
       const { error: dbError } = await supabase.from('scans').insert({
@@ -403,7 +418,7 @@ export default function App() {
       }
       clearInterval(progressInterval);
     })();
-  }, [analyzing, fetchHistory]);
+  }, [analyzing, fetchHistory, lang]);
 
   const handleAnalyze = useCallback(() => {
     void analyzeSource(inputText);
@@ -581,6 +596,14 @@ export default function App() {
     } catch (error) {
       console.error('Failed to copy the share text:', error);
     }
+  };
+
+  const handleFeedback = async (verdict: FeedbackVerdict) => {
+    if (feedbackSent || !result) return;
+    markFeedbackSent();
+    setFeedbackSent(true);
+    trackCounter(verdict === 'right' ? 'feedback_right' : 'feedback_wrong', { level: result.riskLevel, lang });
+    await sendFeedback(verdict, result.riskLevel, result.riskScore);
   };
 
   const stopSpeaking = useCallback(() => {
@@ -819,6 +842,11 @@ export default function App() {
                   Install app
                 </button>
               )}
+              {!installPrompt && (
+                <span className="hidden max-w-40 text-[11px] leading-snug text-slate-500 md:block">
+                  {t(lang, 'install_hint')}
+                </span>
+              )}
               <select
                 value={lang}
                 onChange={(event) => handleLangChange(event.target.value as LangCode)}
@@ -899,6 +927,30 @@ export default function App() {
 
                 <div className="mt-3">
                   <PhotoScanner lang={lang} onText={handlePhotoText} />
+                </div>
+
+                <div className="mt-3 rounded-xl border border-green-500/25 bg-green-500/5 p-3">
+                  {whatsappNumber ? (
+                    <>
+                      <a
+                        href={whatsappCheckUrl(whatsappNumber, lang)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackCounter('whatsapp_check', { lang })}
+                        className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-500"
+                      >
+                        <MessageSquare className="h-4 w-4" />
+                        {t(lang, 'whatsapp_check')}
+                      </a>
+                      <p className="mt-2 text-xs text-slate-400">{t(lang, 'whatsapp_check_hint')}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-semibold text-slate-200">{t(lang, 'whatsapp_check')}</p>
+                      <p className="mt-1 text-xs text-slate-400">{t(lang, 'whatsapp_check_hint')}</p>
+                      <p className="mt-1 text-xs text-amber-300">{t(lang, 'whatsapp_setup')}</p>
+                    </>
+                  )}
                 </div>
 
                 {/* Example list: ready-made messages, no separate judging panel */}
@@ -1093,6 +1145,48 @@ export default function App() {
                           <p className="mt-2 text-slate-300">{aiAnalysis.reason}</p>
                         </div>
                       )}
+
+                      {(result.riskLevel === 'danger' || result.riskLevel === 'caution') && (
+                        <div className="rounded-2xl border border-green-500/30 bg-green-500/10 p-4">
+                          <a
+                            href={familyWarningUrl(result, lang)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => trackCounter('share', { level: result.riskLevel, lang })}
+                            className="flex items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-base font-bold text-white transition-all hover:bg-green-500"
+                          >
+                            <MessageSquare className="h-5 w-5" />
+                            {t(lang, 'warn_family')}
+                          </a>
+                          <p className="mt-2 text-center text-xs text-slate-400">{t(lang, 'warn_family_hint')}</p>
+                        </div>
+                      )}
+
+                      <div>
+                        {feedbackSent ? (
+                          <p className="text-xs text-emerald-300">{t(lang, 'feedback_thanks')}</p>
+                        ) : (
+                          <>
+                            <p className="text-xs text-slate-400">{t(lang, 'feedback_helper')}</p>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              <button
+                                onClick={() => void handleFeedback('right')}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/70 px-4 py-2 text-sm font-semibold text-white hover:border-emerald-400/50"
+                              >
+                                <ThumbsUp className="h-4 w-4 text-emerald-400" />
+                                {t(lang, 'was_right')}
+                              </button>
+                              <button
+                                onClick={() => void handleFeedback('wrong')}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/70 px-4 py-2 text-sm font-semibold text-white hover:border-red-400/50"
+                              >
+                                <ThumbsDown className="h-4 w-4 text-red-400" />
+                                {t(lang, 'was_wrong')}
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
 
                       <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
                         {result.riskLevel === 'danger' && (
@@ -1479,9 +1573,27 @@ export default function App() {
               ScamGuard provides automated analysis and is not a substitute for professional security advice.
               Always verify suspicious messages through official channels.
             </p>
-            <p className="mt-2">
+            <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
               <a href="/top-scams" className="font-medium text-indigo-400 transition-colors hover:text-indigo-300">
                 Top scams this week
+              </a>
+              <a href="/trust" className="font-medium text-indigo-400 transition-colors hover:text-indigo-300">
+                {t(lang, 'trust_page')}
+              </a>
+              <a href="/guides/bank-kyc" className="font-medium text-indigo-400 transition-colors hover:text-indigo-300">
+                {t(lang, 'guide_kyc_title')}
+              </a>
+              <a href="/guides/electricity-bill" className="font-medium text-indigo-400 transition-colors hover:text-indigo-300">
+                {t(lang, 'guide_electric_title')}
+              </a>
+              <a href="/guides/otp-call" className="font-medium text-indigo-400 transition-colors hover:text-indigo-300">
+                {t(lang, 'guide_otp_title')}
+              </a>
+              <a href="/guides/prize-lottery" className="font-medium text-indigo-400 transition-colors hover:text-indigo-300">
+                {t(lang, 'guide_prize_title')}
+              </a>
+              <a href="/poster" className="font-medium text-indigo-400 transition-colors hover:text-indigo-300">
+                {t(lang, 'poster_title')}
               </a>
             </p>
           </div>

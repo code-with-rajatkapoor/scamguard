@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /guides/
+Allow: /trust
+Allow: /poster
+Disallow: /top-scams
+
+Sitemap: https://scamguard-omega.vercel.app/sitemap.xml

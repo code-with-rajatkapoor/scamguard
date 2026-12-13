@@ -70,6 +70,10 @@ app.use("/api", rateLimiter);
 app.use(morgan("combined", { skip: (req) => req.path === "/health" }));
 
 // Limit request size to prevent unnecessarily large submissions.
+// The WhatsApp webhook needs the exact bytes to check Meta's signature,
+// so keep the raw body for that one path before JSON parsing runs.
+app.use("/api/whatsapp/webhook", express.raw({ type: "*/*", limit: "64kb" }));
+
 app.use(express.json({ limit: "20kb" }));
 // Health check: confirms that the backend is running
 app.get("/", (req, res) => {
@@ -676,6 +680,127 @@ app.post("/api/analyze-bulk", async (req, res) => {
       error: "Bulk analysis failed.",
       message: error.message,
     });
+  }
+});
+
+
+// ---- WhatsApp check (Meta Cloud API) --------------------------------------
+// A user forwards a suspicious message to the ScamGuard business number.
+// Meta POSTs it here. We verify the signature, run the same local detector
+// rules the website uses (see detectorNote below), and reply with
+// safe / caution / danger. No message is stored: the text is used once,
+// in memory, and dropped. Without the tokens below the webhook simply
+// is not ready, and the website tells the user to paste the message there.
+
+const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN || "";
+const WHATSAPP_VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || "";
+const WHATSAPP_PHONE_ID = process.env.WHATSAPP_PHONE_ID || "";
+const WHATSAPP_APP_SECRET = process.env.WHATSAPP_APP_SECRET || "";
+
+// The detector rules live in TypeScript (src/lib/detector.ts) and cannot be
+// imported by this plain Node file. The small checks below mirror the most
+// important ones (urgency, threats, money, codes, links). They are a
+// safety net, not a copy: the website result stays the full check.
+function whatsappDetectorNote(text) {
+  const lower = ` ${text.toLowerCase()} `;
+  const hits = [];
+  if (/\b(urgent|immediately|act now|right now|expires?|last chance|turant|jaldi)\b/.test(lower)) hits.push("false urgency");
+  if (/\b(account|a\/c).{0,20}(blocked|suspended|closed|locked|freeze)|\b(police|court|arrest|legal action|warrant)\b/.test(lower)) hits.push("threats or fear");
+  if (/\b(send|pay|transfer).{0,30}(rs\.?|rupees|money|gift card)|\bupi\b.{0,20}@/.test(lower)) hits.push("money ask");
+  if (/\b(otp|pin|password|passcode|cvv)\b/.test(lower)) hits.push("code or password ask");
+  if (/https?:\/\/|www\.|\.(com|in|net|org|xyz|top|click)\b/.test(lower)) hits.push("a link");
+  if (/\bkyc\b/.test(lower)) hits.push("KYC ask");
+  if (/\b(prize|lottery|won|winner|reward)\b/.test(lower)) hits.push("a prize promise");
+  const score = Math.min(100, hits.length * 18);
+  const level = score >= 65 ? "danger" : score >= 30 ? "caution" : "safe";
+  return { score, level, hits };
+}
+
+function whatsappLevelWord(level, lang) {
+  const words = {
+    safe: { en: "SAFE", hi: "सुरक्षित", ta: "பாதுகாப்பானது", te: "సురక్షితం", bn: "নিরাপদ", mr: "सुरक्षित" },
+    caution: { en: "CAUTION", hi: "सावधान", ta: "எச்சரிக்கை", te: "జాగ్రత్త", bn: "সতর্কতা", mr: "सावधान" },
+    danger: { en: "DANGER", hi: "खतरा", ta: "ஆபத்து", te: "ప్రమాదం", bn: "বিপদ", mr: "धोका" },
+  };
+  return (words[level] && words[level][lang]) || words[level].en;
+}
+
+function whatsappReplyText(text, lang) {
+  const { score, level, hits } = whatsappDetectorNote(text);
+  const word = whatsappLevelWord(level, lang);
+  const why = hits.length ? hits.join(", ") : "no clear scam signs";
+  const steps = {
+    en: "Do not pay, reply or tap any link. Check on the official number or app. If a code was shared, call your bank and 1930 now.",
+    hi: "पैसे न भेजें, जवाब न दें, कोई लिंक न दबाएँ। आधिकारिक नंबर या ऐप से जाँचें। कोड साझा हुआ हो तो बैंक और 1930 पर अभी कॉल करें।",
+  };
+  return `ScamGuard: ${word} ${score}/100. Why: ${why}. ${steps[lang] || steps.en}`;
+}
+
+async function sendWhatsAppReply(to, text) {
+  if (!WHATSAPP_TOKEN || !WHATSAPP_PHONE_ID) return false;
+  const response = await fetch(
+    `https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_ID}/messages`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${WHATSAPP_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to,
+        type: "text",
+        text: { body: text.slice(0, 1000) },
+      }),
+      signal: AbortSignal.timeout(15000),
+    }
+  );
+  return response.ok;
+}
+
+// GET /api/whatsapp/webhook - Meta setup handshake.
+app.get("/api/whatsapp/webhook", (req, res) => {
+  if (!WHATSAPP_VERIFY_TOKEN) return res.status(503).json({ error: "WhatsApp check is not set up yet." });
+  const mode = req.query["hub.mode"];
+  const token = req.query["hub.verify_token"];
+  const challenge = req.query["hub.challenge"];
+  if (mode === "subscribe" && token === WHATSAPP_VERIFY_TOKEN) {
+    return res.status(200).send(String(challenge ?? ""));
+  }
+  return res.status(403).json({ error: "Verification failed." });
+});
+
+// POST /api/whatsapp/webhook - one forwarded message in, one answer out.
+// The signature is checked over the raw bytes. The message text is used
+// once and never written anywhere.
+app.post("/api/whatsapp/webhook", async (req, res) => {
+  if (!WHATSAPP_APP_SECRET) return res.status(503).json({ error: "WhatsApp check is not set up yet." });
+
+  const signature = req.get("x-hub-signature-256") || "";
+  const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body || {}));
+  const { createHmac, timingSafeEqual } = await import("node:crypto");
+  const expected = `sha256=${createHmac("sha256", WHATSAPP_APP_SECRET).update(raw).digest("hex")}`;
+  const given = Buffer.from(signature);
+  const wanted = Buffer.from(expected);
+  if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) {
+    return res.status(401).json({ error: "Invalid signature." });
+  }
+
+  res.status(200).send("EVENT_RECEIVED");
+
+  try {
+    const payload = JSON.parse(raw.toString("utf8") || "{}");
+    const entry = payload?.entry?.[0]?.changes?.[0]?.value;
+    const message = entry?.messages?.[0];
+    const from = message?.from;
+    const forwarded = message?.text?.body || message?.caption || "";
+    if (!from || !forwarded.trim()) return;
+
+    const reply = whatsappReplyText(forwarded.slice(0, 10000), "en");
+    await sendWhatsAppReply(from, reply);
+  } catch {
+    // The 200 above already stopped Meta retrying. Nothing is logged
+    // with message text in it, on purpose.
   }
 });
 
