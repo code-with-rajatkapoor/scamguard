@@ -21,7 +21,8 @@ export function canClearHistory(count: number, busy: boolean): boolean {
   return count > 0 && !busy;
 }
 
-/** True when two taps match. The clear step needs both taps before it deletes. */
-export function clearConfirmed(firstTap: boolean, secondTap: boolean): boolean {
-  return firstTap === true && secondTap === true;
+
+/** Ids of the scans now loaded. Clear deletes only these ids, in one call. */
+export function loadedScanIds(records: { id: string }[]): string[] {
+  return records.map((record) => record.id).filter((id) => typeof id === 'string' && id !== '');
 }

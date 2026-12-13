@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { DetectedIndicator } from '@/types';
 
 // Vite fills import.meta.env in the app. Under plain node (tests) it is
 // undefined, so read it through a guarded lookup instead of crashing.
@@ -15,31 +16,76 @@ if (supabaseUrl && supabaseAnonKey) {
   });
 }
 
-// Provide a no-op fallback if not configured so the UI renders without Supabase.
-// The fallback mimics the real Supabase client's chainable API (select/insert/delete)
-// and resolves to a result when awaited, so every call site works unchanged.
-const noopChain = (result: { data: null; error: null }) => {
-  const chain = {
-    eq: () => chain,
-    neq: () => chain,
-    order: () => chain,
-    limit: () => chain,
-    then: (resolve: (value: { data: null; error: null }) => void, reject: (reason: unknown) => void) =>
-      Promise.resolve(result).then(resolve, reject),
-    catch: (fn: (reason: unknown) => void) => Promise.resolve(result).catch(fn),
+// Fallback used when no Supabase URL and key are set. It keeps scans in
+// memory only, so the app works the same in a test browser: load, save,
+// delete one, and clear loaded scans all run on the same list.
+interface FallbackRow {
+  id: string;
+  input_text: string;
+  risk_score: number;
+  risk_level: 'safe' | 'caution' | 'danger';
+  detected_indicators: DetectedIndicator[];
+  summary: string;
+  created_at: string;
+}
+
+const fallbackRows: FallbackRow[] = [];
+let fallbackSeq = 0;
+
+function fallbackSelect() {
+  const rows = [...fallbackRows].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 50);
+  return Promise.resolve({ data: rows, error: null });
+}
+
+function fallbackInsert(row: {
+  input_text: string;
+  risk_score: number;
+  risk_level: 'safe' | 'caution' | 'danger';
+  detected_indicators?: DetectedIndicator[];
+  summary: string;
+}) {
+  fallbackSeq += 1;
+  fallbackRows.push({
+    id: `local-${fallbackSeq}`,
+    input_text: row.input_text,
+    risk_score: row.risk_score,
+    risk_level: row.risk_level,
+    detected_indicators: row.detected_indicators ?? [],
+    summary: row.summary,
+    created_at: new Date().toISOString(),
+  });
+  return Promise.resolve({ data: null, error: null });
+}
+
+function fallbackDelete() {
+  const done = Promise.resolve({ data: null, error: null });
+  return {
+    eq(id: string) {
+      const at = fallbackRows.findIndex((row) => row.id === id);
+      if (at >= 0) fallbackRows.splice(at, 1);
+      return done;
+    },
+    in(column: string, ids: string[]) {
+      if (column === 'id') {
+        const keep = new Set(ids);
+        for (let i = fallbackRows.length - 1; i >= 0; i--) {
+          if (keep.has(fallbackRows[i].id)) fallbackRows.splice(i, 1);
+        }
+      }
+      return done;
+    },
+    then: done.then.bind(done),
+    catch: done.catch.bind(done),
   };
-  return chain;
-};
+}
 
 /** True when a Supabase URL and key are set, so real reads and writes can run. */
 export const isSupabaseConfigured = Boolean(client);
 
 export const supabase = client || {
   from: () => ({
-    select: () => ({ order: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) }),
-    insert: () => Promise.resolve({ data: null, error: null }),
-    // delete() must return a chainable object (like select/insert do) so that
-    // `delete().eq('id', id)` resolves without throwing on the Promise object.
-    delete: () => noopChain({ data: null, error: null }),
+    select: () => ({ order: () => ({ limit: () => fallbackSelect() }) }),
+    insert: (row: Parameters<typeof fallbackInsert>[0]) => fallbackInsert(row),
+    delete: () => fallbackDelete(),
   }),
 };
