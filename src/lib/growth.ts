@@ -11,12 +11,9 @@
 // database is not set up, the caller gets false and the scan result is
 // never blocked.
 
-import type { SupabaseClient } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from './supabase';
+import { getSupabase, isSupabaseConfigured } from './supabase';
 import { buildShareText, whatsappShareUrl, type ShareResultInput } from './share';
 import type { LangCode } from './i18n';
-
-const db = supabase as unknown as SupabaseClient;
 
 const EVENTS_TABLE = 'scamguard_events';
 const VISITOR_KEY = 'scamguard:visitor';
@@ -83,6 +80,9 @@ export async function sendCounter(event: CounterEvent, detail?: { level?: string
   const level = detail?.level === 'safe' || detail?.level === 'caution' || detail?.level === 'danger' ? detail.level : null;
   const lang = detail?.lang && ['en', 'hi', 'ta', 'te', 'bn', 'mr'].includes(detail.lang) ? detail.lang : null;
 
+  const db = await getSupabase();
+  if (!db) return false;
+
   try {
     // Only columns the table has. An extra field makes the whole insert
     // fail, so the counter row would never land.
@@ -146,6 +146,9 @@ export async function sendFeedback(verdict: FeedbackVerdict, level: string | nul
   const safeLevel = level === 'safe' || level === 'caution' || level === 'danger' ? level : null;
   const safeScore =
     typeof score === 'number' && Number.isFinite(score) ? Math.min(100, Math.max(0, Math.round(score))) : null;
+
+  const db = await getSupabase();
+  if (!db) return false;
 
   try {
     const { error } = await db.from(EVENTS_TABLE).insert({

@@ -38,6 +38,14 @@ check('share image is under 150 KB', statSync('public/og-image.jpg').size < 150 
 check('page states its canonical address', indexHtml.includes('rel="canonical"'));
 const chartSource = readFileSync('src/components/AnalyticsDashboard.tsx', 'utf8');
 const i18nSource = readFileSync('src/lib/i18n.ts', 'utf8');
+
+// The shared database client is a big side feature. It must load on demand.
+const supabaseSource = readFileSync('src/lib/supabase.ts', 'utf8');
+check('database client loads on demand', supabaseSource.includes("import('@supabase/supabase-js')"));
+check('database client is not imported up front', !supabaseSource.includes('import { createClient }'));
+for (const name of ['reports', 'growth']) {
+  check(`${name} does not import the database client up front`, !readFileSync(`src/lib/${name}.ts`, 'utf8').includes("from '@supabase/supabase-js'"));
+}
 check('the chart page imports no chart library', !/from\s+['"]recharts['"]/.test(chartSource));
 
 // Each language is its own file. English stays in the main file as the

@@ -5,12 +5,7 @@
 // missing, the caller gets false, an empty map, or 0, with one console line.
 // A failed report must never break the scan result.
 
-import type { SupabaseClient } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from './supabase';
-
-// The no-op fallback in supabase.ts covers the calls App.tsx already makes.
-// The report calls need the full client type, so the cast lives here only.
-const db = supabase as unknown as SupabaseClient;
+import { getSupabase, isSupabaseConfigured } from './supabase';
 
 const TABLE = 'scam_reports';
 const STORAGE_PREFIX = 'scamguard:reported:';
@@ -30,6 +25,9 @@ export async function getRecentReports(since: Date): Promise<RecentReportRow[]> 
     console.warn('ScamGuard reports: Supabase is not configured, no recent reports loaded.');
     return [];
   }
+
+  const db = await getSupabase();
+  if (!db) return [];
 
   try {
     const { data, error } = await db
@@ -111,6 +109,9 @@ export async function submitReport(
     return false;
   }
 
+  const db = await getSupabase();
+  if (!db) return false;
+
   try {
     const { error } = await db.from(TABLE).insert({
       identifier: normalised,
@@ -144,6 +145,9 @@ export async function getReportCounts(values: string[]): Promise<Map<string, num
     console.warn('ScamGuard reports: Supabase is not configured, no report counts loaded.');
     return counts;
   }
+
+  const db = await getSupabase();
+  if (!db) return counts;
 
   try {
     const { data, error } = await db.from(TABLE).select('identifier').in('identifier', wanted);
