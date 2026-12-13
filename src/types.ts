@@ -14,6 +14,8 @@ export interface DetectedIndicator {
 export interface ThreatMatch {
   start: number;
   end: number;
+  /** Detector type, when known. Lets the UI show the label in the chosen language. */
+  type?: string;
   label: string;
   severity: IndicatorSeverity;
   description: string;

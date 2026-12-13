@@ -285,6 +285,7 @@ function collectIdentifiers(text: string): {
     matches.push({
       start: identifier.start,
       end: identifier.end,
+      type: identifier.kind === 'upi' ? 'upi_id' : 'phone_number',
       label,
       severity,
       description,
@@ -315,6 +316,7 @@ function collectRuleMatches(text: string, rule: Rule): ThreatMatch[] {
       found.push({
         start: match.index,
         end: match.index + match[0].length,
+        type: rule.type,
         label: rule.label,
         severity: rule.severity,
         description: rule.description,

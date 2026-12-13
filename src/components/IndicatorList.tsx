@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AlertTriangle, ShieldAlert, Info, ShieldCheck, Zap, XCircle, Gift, Lock, User, Award, Mail, SpellCheck, Phone, ShoppingCart, TrendingUp, Briefcase, ExternalLink, IdCard, DollarSign, Copy, Check } from 'lucide-react';
 import type { DetectedIndicator } from '@/types';
 import type { LucideIcon } from 'lucide-react';
-import { tRule, type LangCode } from '@/lib/i18n';
+import { tLabel, tRule, type LangCode } from '@/lib/i18n';
 
 interface IndicatorListProps {
   indicators: DetectedIndicator[];
@@ -99,7 +99,7 @@ export default function IndicatorList({ indicators, lang = 'en' }: IndicatorList
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="font-semibold text-white text-sm">{indicator.label}</h4>
+                <h4 className="font-semibold text-white text-sm">{tLabel(lang, indicator.type) || indicator.label}</h4>
                 <span className={`text-xs px-2 py-0.5 rounded-full ${config.bg} ${config.color} font-medium`}>
                   {config.label}
                 </span>

@@ -34,7 +34,7 @@ import {
   submitReport,
   type ReportKind,
 } from './lib/reports';
-import { HELPLINE_NUMBER, LANGS, REPORT_SITE_URL, aloneNote as aloneNoteText, helpSteps, loadLang, nextSteps, saveLang, reportedTimes, t, type LangCode } from './lib/i18n';
+import { HELPLINE_NUMBER, LANGS, REPORT_SITE_URL, aloneNote as aloneNoteText, helpSteps, loadLang, nextSteps, saveLang, reportedTimes, t, tLabel, tRule, type LangCode } from './lib/i18n';
 import { HISTORY_QUERY_LIMIT, loadedScanIds } from './lib/history';
 import { aloneKind, aloneNoteKey } from './lib/aloneCheck';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
@@ -182,7 +182,7 @@ function buildHighlightSegments(text: string, matches: ThreatMatch[]): TextSegme
   return merged;
 }
 
-function HighlightedScanText({ text, matches }: { text: string; matches: ThreatMatch[] }) {
+function HighlightedScanText({ text, matches, lang }: { text: string; matches: ThreatMatch[]; lang: LangCode }) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [pinnedIndex, setPinnedIndex] = useState<number | null>(null);
   const segments = useMemo(() => buildHighlightSegments(text, matches), [text, matches]);
@@ -221,7 +221,7 @@ function HighlightedScanText({ text, matches }: { text: string; matches: ThreatM
             <button
               type="button"
               aria-expanded={isActive}
-              aria-label={`${uniqueReasons.map((reason) => reason.label).join(', ')}: ${segment.text}`}
+              aria-label={`${uniqueReasons.map((reason) => tLabel(lang, reason.type ?? '') || reason.label).join(', ')}: ${segment.text}`}
               className={`inline rounded-sm px-0.5 mx-px cursor-pointer transition-colors duration-150 ${styles.wrap}`}
               onFocus={() => setHoveredIndex(index)}
               onBlur={() => {
@@ -255,7 +255,7 @@ function HighlightedScanText({ text, matches }: { text: string; matches: ThreatM
                           <ShieldAlert className="w-2.5 h-2.5" />
                           {severityHighlight[reason.severity].badgeLabel}
                         </span>
-                        <span className="text-xs font-semibold text-white">{reason.label}</span>
+                        <span className="text-xs font-semibold text-white">{tLabel(lang, reason.type ?? '') || reason.label}</span>
                         {reason.badge && (
                           <span
                             className={`text-[9px] px-1.5 py-0 rounded-full font-semibold uppercase tracking-wide ${severityHighlight[reason.severity].badge}`}
@@ -264,7 +264,7 @@ function HighlightedScanText({ text, matches }: { text: string; matches: ThreatM
                           </span>
                         )}
                       </span>
-                      <span className="mt-1 block text-xs text-slate-400 leading-snug">{reason.description}</span>
+                      <span className="mt-1 block text-xs text-slate-400 leading-snug">{tRule(lang, reason.type ?? '', reason.description)}</span>
                     </span>
                   ))}
                 </span>
@@ -1199,7 +1199,7 @@ export default function App() {
                       Hover or tap a phrase to see why it was flagged. Scoring is unchanged.
                     </p>
                     <div className="overflow-visible rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-3">
-                      <HighlightedScanText text={inputText.slice(0, MAX_INPUT_LENGTH).trim()} matches={result.matches ?? []} />
+                      <HighlightedScanText lang={lang} text={inputText.slice(0, MAX_INPUT_LENGTH).trim()} matches={result.matches ?? []} />
                     </div>
                   </div>
 

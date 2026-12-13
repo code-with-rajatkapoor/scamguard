@@ -290,6 +290,7 @@ export function inspectTyposquatting(text: string): {
   const matches: ThreatMatch[] = findings.map((finding) => ({
     start: finding.start,
     end: finding.end,
+    type: TYPOSQUAT_TYPE,
     label: TYPOSQUAT_LABEL,
     severity: 'high',
     description: `${finding.domain} looks like a fake ${finding.brand} site: ${finding.signals.join('; ')}.`,
