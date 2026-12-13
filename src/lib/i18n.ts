@@ -110,6 +110,11 @@ const EN: Record<string, string> = {
   alone_number_ok: 'This is only a phone number. It looks like a valid Indian mobile number. A number alone does not prove who owns it.',
   alone_number_bad_safe: 'This does not look like a valid Indian mobile number. Check the digits once more.',
   alone_number_bad: 'This does not look like a valid Indian mobile number. Check the digits once more.',
+  speak_result: 'Result',
+  speak_score: 'Risk score # out of 100',
+  speak_button: 'Listen to the result',
+  stop_speaking: 'Stop listening',
+  speak_unavailable: 'Your phone cannot speak the result. The words are on the screen.',
 };
 
 const HI: Record<string, string> = {
@@ -196,6 +201,11 @@ const HI: Record<string, string> = {
   alone_number_ok: 'यह केवल एक फ़ोन नंबर है। यह एक मान्य भारतीय मोबाइल नंबर जैसा लगता है। केवल नंबर से यह साबित नहीं होता कि इसका मालिक कौन है।',
   alone_number_bad_safe: 'यह मान्य भारतीय मोबाइल नंबर जैसा नहीं लगता। अंक एक बार फिर जाँचें।',
   alone_number_bad: 'यह मान्य भारतीय मोबाइल नंबर जैसा नहीं लगता। अंक एक बार फिर जाँचें।',
+  speak_result: 'परिणाम',
+  speak_score: 'जोखिम स्कोर 100 में से #',
+  speak_button: 'परिणाम सुनें',
+  stop_speaking: 'सुनना बंद करें',
+  speak_unavailable: 'आपका फोन परिणाम बोल नहीं सकता। शब्द स्क्रीन पर हैं।',
 };
 
 const TA: Record<string, string> = {
@@ -282,6 +292,11 @@ const TA: Record<string, string> = {
   alone_number_ok: 'இது ஒரு தொலைபேசி எண் மட்டுமே. இது செல்லுபடியாகும் இந்திய கைபேசி எண் போல் தெரிகிறது. எண் மட்டும் அதன் உரிமையாளர் யார் என்று நிரூபிக்காது.',
   alone_number_bad_safe: 'இது செல்லுபடியாகும் இந்திய கைபேசி எண் போல் தெரியவில்லை. இலக்கங்களை மீண்டும் ஒருமுறை சரிபார்க்கவும்.',
   alone_number_bad: 'இது செல்லுபடியாகும் இந்திய கைபேசி எண் போல் தெரியவில்லை. இலக்கங்களை மீண்டும் ஒருமுறை சரிபார்க்கவும்.',
+  speak_result: 'முடிவு',
+  speak_score: 'ஆபத்து மதிப்பெண் 100-இல் #',
+  speak_button: 'முடிவைக் கேளுங்கள்',
+  stop_speaking: 'கேட்பதை நிறுத்தவும்',
+  speak_unavailable: 'உங்கள் தொலைபேசியால் முடிவைப் பேச முடியாது. சொற்கள் திரையில் உள்ளன.',
 };
 
 const TE: Record<string, string> = {
@@ -368,6 +383,11 @@ const TE: Record<string, string> = {
   alone_number_ok: 'ఇది ఒక ఫోన్ నంబర్ మాత్రమే. ఇది చెల్లుబాటు అయ్యే భారతీయ మొబైల్ నంబర్ లాగా ఉంది. నంబర్ మాత్రమే దాని యజమాని ఎవరో నిరూపించదు.',
   alone_number_bad_safe: 'ఇది చెల్లుబాటు అయ్యే భారతీయ మొబైల్ నంబర్ లాగా లేదు. అంకెలను మరోసారి తనిఖీ చేయండి.',
   alone_number_bad: 'ఇది చెల్లుబాటు అయ్యే భారతీయ మొబైల్ నంబర్ లాగా లేదు. అంకెలను మరోసారి తనిఖీ చేయండి.',
+  speak_result: 'ఫలితం',
+  speak_score: 'ప్రమాద స్కోరు 100లో #',
+  speak_button: 'ఫలితాన్ని వినండి',
+  stop_speaking: 'వినడం ఆపండి',
+  speak_unavailable: 'మీ ఫోన్ ఫలితాన్ని మాట్లాడలేదు. పదాలు తెరపై ఉన్నాయి.',
 };
 
 const BN: Record<string, string> = {
@@ -454,6 +474,11 @@ const BN: Record<string, string> = {
   alone_number_ok: 'এটি শুধু একটি ফোন নম্বর। এটি একটি বৈধ ভারতীয় মোবাইল নম্বরের মতো দেখাচ্ছে। শুধু নম্বর দিয়েই এর মালিক কে তা প্রমাণ হয় না।',
   alone_number_bad_safe: 'এটি বৈধ ভারতীয় মোবাইল নম্বরের মতো দেখাচ্ছে না। অঙ্কগুলি আরেকবার পরীক্ষা করুন।',
   alone_number_bad: 'এটি বৈধ ভারতীয় মোবাইল নম্বরের মতো দেখাচ্ছে না। অঙ্কগুলি আরেকবার পরীক্ষা করুন।',
+  speak_result: 'ফলাফল',
+  speak_score: 'ঝুঁকির স্কোর 100-এর মধ্যে #',
+  speak_button: 'ফলাফল শুনুন',
+  stop_speaking: 'শোনা বন্ধ করুন',
+  speak_unavailable: 'আপনার ফোন ফলাফল বলতে পারে না। শব্দগুলি পর্দায় আছে।',
 };
 
 const MR: Record<string, string> = {
@@ -540,6 +565,11 @@ const MR: Record<string, string> = {
   alone_number_ok: 'हा फक्त एक फोन नंबर आहे. हा वैध भारतीय मोबाइल नंबरसारखा दिसतो. केवळ नंबरवरून त्याचा मालक कोण आहे हे सिद्ध होत नाही.',
   alone_number_bad_safe: 'हा वैध भारतीय मोबाइल नंबरसारखा दिसत नाही. अंक पुन्हा एकदा तपासा.',
   alone_number_bad: 'हा वैध भारतीय मोबाइल नंबरसारखा दिसत नाही. अंक पुन्हा एकदा तपासा.',
+  speak_result: 'निकाल',
+  speak_score: 'जोखीम स्कोअर 100 पैकी #',
+  speak_button: 'निकाल ऐका',
+  stop_speaking: 'ऐकणे थांबवा',
+  speak_unavailable: 'तुमचा फोन निकाल बोलू शकत नाही. शब्द पडद्यावर आहेत.',
 };
 
 export const TRANSLATIONS: Record<LangCode, Record<string, string>> = {

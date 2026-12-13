@@ -15,11 +15,14 @@ import { ShieldCheck,
   FileJson,
   Share2,
   Download,
+  Volume2,
+  Square,
 } from 'lucide-react';
 import { analyzeText, MAX_INPUT_LENGTH } from './lib/detector';
 import { supabase } from './lib/supabase';
 import { buildHistoryCsv } from './lib/csv';
 import { buildShareText, whatsappShareUrl } from './lib/share';
+import { SPEECH_RATE, buildSpokenResult, speechLangFor } from './lib/speakResult';
 import { readShareTarget } from './lib/shareTarget';
 import {
   canSubmitReport,
@@ -312,6 +315,8 @@ export default function App() {
   const [savedToHistory, setSavedToHistory] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [speechUnavailable, setSpeechUnavailable] = useState(false);
   const [aiAnalysis, setAiAnalysis] = useState<{ status: string; confidence: string; reason: string } | null>(null);
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [analyzedAt, setAnalyzedAt] = useState<Date | null>(null);
@@ -577,6 +582,47 @@ export default function App() {
       console.error('Failed to copy the share text:', error);
     }
   };
+
+  const stopSpeaking = useCallback(() => {
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      // No speech on this phone: nothing to stop.
+    }
+    setSpeaking(false);
+  }, []);
+
+  useEffect(() => stopSpeaking, [stopSpeaking]);
+
+  const handleSpeakResult = useCallback(() => {
+    if (speaking) {
+      stopSpeaking();
+      return;
+    }
+    const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
+    if (!synth || typeof window.SpeechSynthesisUtterance === 'undefined') {
+      setSpeechUnavailable(true);
+      return;
+    }
+    const note = aloneKind(inputText) !== 'other' ? aloneNoteText(lang, aloneNoteKey(inputText, result?.riskLevel ?? '')) : '';
+    const spoken = buildSpokenResult(result, lang, note);
+    if (!spoken) {
+      setSpeechUnavailable(true);
+      return;
+    }
+    setSpeechUnavailable(false);
+    synth.cancel();
+    const utterance = new window.SpeechSynthesisUtterance(spoken);
+    utterance.lang = speechLangFor(lang);
+    utterance.rate = SPEECH_RATE;
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => {
+      setSpeaking(false);
+      setSpeechUnavailable(true);
+    };
+    setSpeaking(true);
+    synth.speak(utterance);
+  }, [inputText, lang, result, speaking, stopSpeaking]);
 
   const handleExportPdf = async () => {
     if (!result || exportingPdf) return;
@@ -1061,6 +1107,23 @@ export default function App() {
                           </a>
                         )}
                         <button
+                          onClick={handleSpeakResult}
+                          aria-pressed={speaking}
+                          className="btn btn-secondary flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition-all hover:bg-indigo-500/10 hover:border-indigo-500/30"
+                        >
+                          {speaking ? (
+                            <>
+                              <Square className="h-4 w-4 text-red-400" />
+                              {t(lang, 'stop_speaking')}
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="h-4 w-4 text-indigo-400" />
+                              {t(lang, 'speak_button')}
+                            </>
+                          )}
+                        </button>
+                        <button
                           onClick={handleShare}
                           className="btn btn-secondary flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-white transition-all hover:bg-indigo-500/10 hover:border-indigo-500/30"
                         >
@@ -1110,6 +1173,9 @@ export default function App() {
                           )}
                         </button>
                       </div>
+                      {speechUnavailable && (
+                        <p className="text-xs text-amber-300">{t(lang, 'speak_unavailable')}</p>
+                      )}
                     </div>
                   </div>
 

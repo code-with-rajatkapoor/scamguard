@@ -23,7 +23,8 @@
     "test:assets": "tsx test/assets.test.ts",
     "test:history": "tsx test/history.test.ts",
     "test:alone": "tsx test/aloneCheck.test.ts",
-    "test:photo": "tsx test/photoScan.test.ts"
+    "test:photo": "tsx test/photoScan.test.ts",
+    "test:speak": "tsx test/speakResult.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
