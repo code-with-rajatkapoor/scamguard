@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ShieldCheck,
   ScanLine,
   Loader2,
@@ -54,13 +54,15 @@ import IndicatorList from './components/IndicatorList';
 import CategoryBreakdown from './components/CategoryBreakdown';
 import HistoryPanel from './components/HistoryPanel';
 import { demoPresets, type DemoPreset } from './components/demoPresets';
-import QrScanner from './components/QrScanner';
-import QrUpload from './components/QrUpload';
-import PhotoScanner from './components/PhotoScanner';
+// Heavy tools load only when the user opens them. This keeps the first
+// page file small on slow phones. See test/bundleSplit.test.ts.
+const QrScanner = lazy(() => import('./components/QrScanner'));
+const QrUpload = lazy(() => import('./components/QrUpload'));
+const PhotoScanner = lazy(() => import('./components/PhotoScanner'));
 import UrlScanner from './components/UrlScanner';
 import VoiceInput from './components/VoiceInput';
 import BulkAnalyzer from './components/BulkAnalyzer';
-import AnalyticsDashboard from './components/AnalyticsDashboard';
+const AnalyticsDashboard = lazy(() => import('./components/AnalyticsDashboard'));
 
 const exampleTexts = [
   {
@@ -909,7 +911,7 @@ export default function App() {
                 <p className="mt-2 text-xs text-slate-500">{t(lang, 'data_note')}</p>
 
                 <div className="mt-3">
-                  <PhotoScanner lang={lang} onText={handlePhotoText} />
+                  <Suspense fallback={null}><PhotoScanner lang={lang} onText={handlePhotoText} /></Suspense>
                 </div>
 
                 <div className="mt-3 rounded-xl border border-green-500/25 bg-green-500/5 p-3">
@@ -1396,6 +1398,7 @@ export default function App() {
                 </summary>
                 <p className="mt-1 text-xs text-slate-500">{t(lang, 'more_tools_hint')}</p>
                 <div className="mt-4 space-y-3">
+              <Suspense fallback={null}>
               <QrScanner
                 onScan={(content) => {
                   setInputText(content);
@@ -1408,6 +1411,7 @@ export default function App() {
                 }}
                 autoStart={false}
               />
+              </Suspense>
 
               {/* Voice Input */}
               <div className="mt-3">
@@ -1436,7 +1440,7 @@ export default function App() {
                 }}
               />
 
-              <QrUpload />
+              <Suspense fallback={null}><QrUpload /></Suspense>
 
               {/* Bulk Analyzer */}
               <div className="mt-3">
@@ -1517,7 +1521,7 @@ export default function App() {
 
               {/* Analytics Dashboard */}
               <div className="mb-4">
-                <AnalyticsDashboard history={history} />
+                <Suspense fallback={null}><AnalyticsDashboard history={history} /></Suspense>
               </div>
 
               <div className="glass rounded-2xl bg-gradient-to-br from-indigo-500/5 to-cyan-500/5 p-5 backdrop-blur-sm">

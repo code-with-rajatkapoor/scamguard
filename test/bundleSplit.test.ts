@@ -1,0 +1,41 @@
+// The first page file must stay small. Heavy tools — the QR reader, the
+// photo reader, and the chart page — load only when the user opens them.
+// This test proves App.tsx and main.tsx use lazy loading for them, and
+// that vercel.json always sends the safety headers.
+
+import { readFileSync } from 'node:fs';
+
+let failures = 0;
+function check(name: string, ok: boolean, out?: unknown) {
+  console.log(`[${ok ? 'PASS' : 'FAIL'}] ${name}${out === undefined ? '' : ` out=${JSON.stringify(out)}`}`);
+  if (!ok) failures++;
+}
+
+const app = readFileSync('src/App.tsx', 'utf8');
+const main = readFileSync('src/main.tsx', 'utf8');
+const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
+  headers?: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+};
+
+for (const name of ['QrScanner', 'QrUpload', 'PhotoScanner', 'AnalyticsDashboard']) {
+  check(`${name} is lazy in App.tsx`, app.includes(`const ${name} = lazy(() => import(`), name);
+  check(`${name} has no static import in App.tsx`, !app.includes(`from './components/${name}'`), name);
+}
+
+for (const name of ['TopScamsPage', 'GuidePage', 'TrustPage', 'PosterPage']) {
+  check(`${name} is lazy in main.tsx`, main.includes(`lazy(() => import('./components/${name}`), name);
+}
+
+check('PDF report still loads on demand', app.includes("await import('./lib/exportIncidentReport')"));
+check('photo reader still loads tesseract on demand', readFileSync('src/components/PhotoScanner.tsx', 'utf8').includes("await import('tesseract.js')"));
+
+const headerKeys = (vercel.headers ?? []).flatMap((h) => h.headers.map((x) => x.key));
+for (const key of ['Content-Security-Policy', 'X-Frame-Options', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy']) {
+  check(`header present: ${key}`, headerKeys.includes(key), key);
+}
+const csp = (vercel.headers ?? []).flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy')?.value ?? '';
+check('CSP blocks framing', csp.includes("frame-ancestors 'none'"), csp.slice(0, 60));
+check('CSP allows the photo worker', csp.includes('worker-src'), csp.slice(0, 60));
+
+console.log(failures === 0 ? 'ALL OK' : `${failures} FAILURE(S)`);
+process.exit(failures === 0 ? 0 : 1);

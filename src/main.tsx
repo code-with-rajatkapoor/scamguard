@@ -1,13 +1,15 @@
-import { StrictMode } from 'react';
+import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import TopScamsPage from './components/TopScamsPage.tsx';
-import GuidePage from './components/GuidePage.tsx';
-import TrustPage from './components/TrustPage.tsx';
-import PosterPage from './components/PosterPage.tsx';
 import { isGuideSlug } from './lib/guides.ts';
 import './index.css';
 import { dismissBootScreen } from './lib/bootScreen.ts';
+
+// Other pages load only on their path, so the scanner page stays small.
+const TopScamsPage = lazy(() => import('./components/TopScamsPage.tsx'));
+const GuidePage = lazy(() => import('./components/GuidePage.tsx'));
+const TrustPage = lazy(() => import('./components/TrustPage.tsx'));
+const PosterPage = lazy(() => import('./components/PosterPage.tsx'));
 
 // One tiny path check instead of a router. Every other path stays the scanner.
 const rawPath = window.location.pathname.replace(/\/+$/, '');
@@ -24,7 +26,11 @@ function pageForPath() {
 }
 
 const bootStartedAt = Date.now();
-createRoot(document.getElementById('root')!).render(<StrictMode>{pageForPath()}</StrictMode>);
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Suspense fallback={null}>{pageForPath()}</Suspense>
+  </StrictMode>,
+);
 
 // The app is mounted. Fade the boot screen out (kept briefly so it reads calm).
 dismissBootScreen(bootStartedAt);

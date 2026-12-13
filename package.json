@@ -35,7 +35,8 @@
     "test:supabase-shape": "tsx test/supabaseShape.test.ts",
     "test:policies": "tsx test/supabasePolicies.test.ts",
     "test:local-history": "tsx test/localHistory.test.ts",
-    "test:run-once": "tsx test/runOnceSql.test.ts"
+    "test:run-once": "tsx test/runOnceSql.test.ts",
+    "test:bundle": "tsx test/bundleSplit.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
@@ -50,8 +51,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "recharts": "^3.10.1",
-    "tesseract.js": "^7.0.0",
-    "vite-plugin-pwa": "^2.0.0"
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.1",
@@ -70,7 +70,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.3.0",
-    "vite": "^5.4.2"
+    "vite": "^6.4.6",
+    "vite-plugin-pwa": "^2.0.0"
   },
   "description": "[![Open in Bolt](https://bolt.new/static/open-in-bolt.svg)](https://bolt.new/~/sb1-wo5w31wv)",
   "main": "eslint.config.js",

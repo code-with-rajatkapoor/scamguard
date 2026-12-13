@@ -1,6 +1,6 @@
 # 🛡️ ScamGuard — AI Threat & Phishing Detection System
 
-[![Deployment Status](https://img.shields.io/badge/Vercel-Deployed-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://scamguard.vercel.app)
+[![Deployment Status](https://img.shields.io/badge/Vercel-Deployed-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://scamguard-omega.vercel.app)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-code--with--rajatkapoor%2Fscamguard-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/code-with-rajatkapoor/scamguard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
@@ -16,7 +16,7 @@
 * **📱 Multi-language Support** — Supports 17 Indian languages plus English, so the engine catches scams regardless of the input language.
 * **📸 Screenshot Scanner** — Upload a screenshot of a suspicious message. OCR extracts text and flags fake, phishing, or scam content.
 * **📱 QR Scanner & Upload** — Scan QR codes via camera or upload an image file. Recognize encoded content and flag malicious links.
-* **💾 Scan History** — Save scans to Supabase (or use the no-op fallback) for later review.
+* **💾 Scan History** — Past scans stay only on your own phone (up to 50). Pasted messages never go to a shared table.
 * **📋 Export Reports** — Export incident reports as PDF or CSV.
 * **🎨 Premium Dark/Light Theme** — Toggleable theme with a cyberpunk-dark UI.
 * **🧩 Rule-Based Engine (Reliable Primary)** — The rule-based detector is the reliable primary path; the optional AI verdict is a complement, not a dependency.
@@ -35,13 +35,13 @@
 ### **Backend & Security Intelligence**
 * **Runtime:** Node.js (Express 5) — `server.js`
 * **AI Analysis Engine:** Google Gemini (free tier, `GEMINI_API_KEY` optional)
-* **Database:** Supabase (optional — no-op fallback if not configured)
+* **Database:** Supabase (optional — used only for scam reports and private counts; scan history stays on the device)
 * **Threat Intelligence:** Heuristic pattern matching engine (no external feeds required)
 
 ### **Development Scripts**
 ```bash
 npm run dev      # Runs Vite (:5173) + Express (:3000) concurrently via Vite proxy
-npm run build    # Type-check, ESLint, Vite build, and tests
+npm run build    # Vite build only. Run npm run typecheck, npm run lint, and npm test apart from it.
 npm run typecheck # tsc --noEmit
 npm run lint     # eslint .
 ```
@@ -139,7 +139,7 @@ You can export scan results as a PDF report using `downloadIncidentReport()` fro
 
 * ScamGuard provides automated analysis and is not a substitute for professional security advice.
 * Never input passwords, PINs, or sensitive financial data into scan inputs.
-* All analysis is stateless; history is only stored if Supabase is configured.
+* Pasted messages stay on your phone. Scan history is kept only on your device and never sent to a shared table.
 
 ---
 
