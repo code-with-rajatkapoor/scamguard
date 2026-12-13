@@ -8,6 +8,35 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'robots.txt', 'poster-qr.png'],
+      // Precache only the first screen. The heavy tools (QR reader, photo
+      // reader, PDF report, charts) load on demand and are cached the first
+      // time a person opens them, so saving the app does not pull 2 MB.
+      workbox: {
+        // The share card (og-image.png) is for crawlers, not for the app,
+        // so it stays out of the offline cache.
+        globPatterns: [
+          'index.html',
+          'manifest.webmanifest',
+          'registerSW.js',
+          'robots.txt',
+          'favicon.svg',
+          'pwa-icon.svg',
+          'icon-192.png',
+          'icon-512.png',
+          'poster-qr.png',
+          'assets/index-*.{js,css}',
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/assets/'),
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'scamguard-tools',
+              expiration: { maxEntries: 60, maxAgeSeconds: 30 * 24 * 60 * 60 },
+            },
+          },
+        ],
+      },
       manifest: {
         name: 'ScamGuard - Anti-Scam Detector',
         short_name: 'ScamGuard',

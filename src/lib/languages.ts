@@ -7,27 +7,12 @@
 // Labels and descriptions stay in English because the UI is English. Only the
 // matched words are in the local language.
 
-export const SUPPORTED_LANGUAGES = [
-  { code: 'en', name: 'English', flag: '🇺🇸' },
-  { code: 'as', name: 'Assamese', flag: '🇮🇳' },
-  { code: 'bn', name: 'Bengali', flag: '🇮🇳' },
-  { code: 'gu', name: 'Gujarati', flag: '🇮🇳' },
-  { code: 'hi', name: 'हिन्दी', flag: '🇮🇳' },
-  { code: 'kn', name: 'Kannada', flag: '🇮🇳' },
-  { code: 'ks', name: 'Kashmiri', flag: '🇮🇳' },
-  { code: 'kok', name: 'Konkani', flag: '🇮🇳' },
-  { code: 'ml', name: 'Malayalam', flag: '🇮🇳' },
-  { code: 'mr', name: 'Marathi', flag: '🇮🇳' },
-  { code: 'ne', name: 'Nepali', flag: '🇮🇳' },
-  { code: 'or', name: 'Odia', flag: '🇮🇳' },
-  { code: 'pa', name: 'Punjabi', flag: '🇮🇳' },
-  { code: 'sa', name: 'Sanskrit', flag: '🇮🇳' },
-  { code: 'ta', name: 'Tamil', flag: '🇮🇳' },
-  { code: 'te', name: 'Telugu', flag: '🇮🇳' },
-  { code: 'ur', name: 'Urdu', flag: '🇮🇳' },
-] as const;
-
-export type LangCode = (typeof SUPPORTED_LANGUAGES)[number]['code'];
+// The languages that have native scam phrases below. The interface is
+// translated into fewer languages (see i18n.ts), but the detector reads
+// all of these.
+export type LangCode =
+  | 'hi' | 'bn' | 'as' | 'gu' | 'mr' | 'kn' | 'ml' | 'ta'
+  | 'te' | 'pa' | 'or' | 'ne' | 'ur' | 'ks' | 'kok' | 'sa';
 
 export interface LanguageRule {
   type: string;

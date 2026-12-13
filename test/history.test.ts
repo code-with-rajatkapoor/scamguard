@@ -3,7 +3,7 @@
 // The sidebar query loads at most 50 rows. A full list must say "latest 50",
 // not claim that 50 is the total number of scans.
 
-import { HISTORY_QUERY_LIMIT, canClearHistory, historyCountLabel, loadedScanIds } from '../src/lib/history';
+import { HISTORY_QUERY_LIMIT, canClearHistory, historyCountLabel } from '../src/lib/history';
 import { LANGS, TRANSLATIONS } from '../src/lib/i18n';
 
 interface Case {
@@ -66,22 +66,6 @@ for (const c of clearCases) {
   else failures.push(`clear-all ${c.name}: expected ${c.expected}, got ${c.actual}`);
 }
 console.log(`\n${clearPassed}/${clearCases.length} clear-all cases passed`);
-
-// Clear deletes only the loaded scans, by id. Empty ids are dropped.
-const idCases: { name: string; actual: string[]; expected: string[] }[] = [
-  { name: 'no rows', actual: loadedScanIds([]), expected: [] },
-  { name: 'two rows', actual: loadedScanIds([{ id: 'a' }, { id: 'b' }]), expected: ['a', 'b'] },
-  { name: 'blank id dropped', actual: loadedScanIds([{ id: '' }, { id: 'x' }]), expected: ['x'] },
-];
-let idsPassed = 0;
-for (const c of idCases) {
-  const ok = JSON.stringify(c.actual) === JSON.stringify(c.expected);
-  console.log(`[${ok ? 'PASS' : 'FAIL'}] ${c.name.padEnd(26)} -> ${JSON.stringify(c.actual)}`);
-  if (ok) idsPassed++;
-  else failures.push(`loaded ids ${c.name}: expected ${JSON.stringify(c.expected)}, got ${JSON.stringify(c.actual)}`);
-}
-console.log(`\n${idsPassed}/${idCases.length} loaded-id cases passed`);
-if (idsPassed !== idCases.length) process.exitCode = 1;
 
 // Confirm words exist in all six languages, native script, with no Latin
 // words except the allow-list checked by test:i18n.

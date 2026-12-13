@@ -13,7 +13,7 @@
 * **🔍 Pattern-Based Threat Detection** — Scans email, SMS, chat, and financial solicitations for phishing patterns, urgency tactics, credential theft, typosquatted brand domains, and dozens of scam indicators.
 * **🧠 AI Verdict (Optional)** — Powered by Google Gemini (free tier). When `GEMINI_API_KEY` is set, the AI analyzes the text and provides a verdict with confidence and reasoning.
 * **📊 Risk Score & Confidence Index** — Generates a unified safety score (0–100%) with color-coded threat levels: *Safe*, *Caution*, *Danger*.
-* **📱 Multi-language Support** — Supports 17 Indian languages plus English, so the engine catches scams regardless of the input language.
+* **📱 Multi-language Support** — The interface is in six languages: English, Hindi, Tamil, Telugu, Bengali and Marathi. The detector also reads native scam phrases in 16 Indian languages, so a scam written in another language is still caught.
 * **📸 Screenshot Scanner** — Upload a screenshot of a suspicious message. OCR extracts text and flags fake, phishing, or scam content.
 * **📱 QR Scanner & Upload** — Scan QR codes via camera or upload an image file. Recognize encoded content and flag malicious links.
 * **💾 Scan History** — Past scans stay only on your own phone (up to 50). Pasted messages never go to a shared table.

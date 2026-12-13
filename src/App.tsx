@@ -4,7 +4,6 @@ import { ShieldCheck,
   Loader2,
   Trash,
   Sparkles,
-  Mail,
   MessageSquare,
   Phone,
   ChevronDown,
@@ -63,34 +62,6 @@ import UrlScanner from './components/UrlScanner';
 import VoiceInput from './components/VoiceInput';
 import BulkAnalyzer from './components/BulkAnalyzer';
 const AnalyticsDashboard = lazy(() => import('./components/AnalyticsDashboard'));
-
-const exampleTexts = [
-  {
-    icon: Mail,
-    label: 'Phishing Email',
-    text: 'Dear valued customer, your account will be suspended within 24 hours due to suspicious activity. To avoid termination, please verify your identity immediately by clicking here: http://bit.ly/verify-account. Failure to act now will result in permanent closure. Do not reply to this email.',
-  },
-  {
-    icon: MessageSquare,
-    label: 'SMS Scam',
-    text: 'CONGRATULATIONS! You have been selected as our winner of a $5,000 gift card! Claim your prize now before it expires tonight. Send your full name, address, and credit card number to claim. Reply STOP to opt out. Call 1-800-555-0199.',
-  },
-  {
-    icon: Phone,
-    label: 'Romance Scam',
-    text: 'Hello my dear, I am a US soldier deployed overseas in Afghanistan. I found $2.5 million in a cave and need your help to transfer it. I love you and want to spend my life with you. Please send your bank account details and $500 for processing fees. I will repay you double, my darling.',
-  },
-  {
-    icon: Mail,
-    label: 'Safe Message',
-    text: 'Hi Sarah, just wanted to follow up on our meeting from yesterday. I think the project timeline looks good. Can we schedule a quick call for Thursday morning to go over the details? Let me know what time works best for you. Thanks!',
-  },
-  {
-    icon: Mail,
-    label: 'Fake Domain',
-    text: 'Dear customer, your Paytm wallet and SBI Yono access will be blocked in 2 hours. Verify now at http://paytm-verify.com/login and https://sbi-login.net/kyc. HDFC users must also update details at hdfc-bank-update.xyz to avoid account freeze.',
-  },
-];
 
 const severityHighlight: Record<
   IndicatorSeverity,
@@ -738,14 +709,6 @@ export default function App() {
     setAiAnalysis(null);
   }, []);
 
-  const handleExample = useCallback((text: string) => {
-    setInputText(text);
-    setResult(null);
-    setShowExamples(false);
-    setActivePresetId(null);
-    setAnalyzedAt(null);
-  }, []);
-
   const handleExportCsv = useCallback(async () => {
     if (history.length === 0) return;
     setExportingCsv(true);
@@ -885,13 +848,15 @@ export default function App() {
               {/* Input Card */}
               <div className="glass rounded-2xl p-4 backdrop-blur-sm sm:p-5">
                 <div className="mb-2.5 flex items-center justify-between">
-                  <label className="text-sm font-semibold text-slate-300">Paste the suspicious message</label>
+                  <label htmlFor="message-input" className="text-sm font-semibold text-slate-300">Paste the suspicious message</label>
                   <span className={`text-xs tabular-nums ${charCount > maxChars ? 'text-red-400' : 'text-slate-600'}`}>
                     {charCount.toLocaleString()} / {maxChars.toLocaleString()}
                   </span>
                 </div>
 
                 <textarea
+                  id="message-input"
+                  aria-describedby="message-note"
                   value={inputText}
                   onChange={(e) => {
                     const val = e.target.value.slice(0, maxChars);
@@ -908,7 +873,7 @@ export default function App() {
                   maxLength={maxChars}
                 />
 
-                <p className="mt-2 text-xs text-slate-500">{t(lang, 'data_note')}</p>
+                <p id="message-note" className="mt-2 text-xs text-slate-500">{t(lang, 'data_note')}</p>
 
                 <div className="mt-3">
                   <Suspense fallback={null}><PhotoScanner lang={lang} onText={handlePhotoText} /></Suspense>
@@ -949,21 +914,6 @@ export default function App() {
                   </button>
                   {showExamples && (
                     <div className="mt-2 space-y-2">
-                      <div className="grid grid-cols-2 gap-2">
-                        {exampleTexts.map((ex) => {
-                          const Icon = ex.icon;
-                          return (
-                            <button
-                              key={ex.label}
-                              onClick={() => handleExample(ex.text)}
-                              className="flex items-center gap-2 rounded-lg border border-slate-700/50 bg-slate-800/40 px-3 py-2.5 text-left transition-all hover:border-indigo-500/30 hover:bg-slate-800 group card-hover"
-                            >
-                              <Icon className="h-4 w-4 shrink-0 text-slate-500 group-hover:text-indigo-400" />
-                              <span className="text-xs text-slate-400 group-hover:text-white">{ex.label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
                       <div className="flex flex-wrap gap-2">
                         {demoPresets.map((preset) => {
                           const Icon = preset.icon;

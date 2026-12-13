@@ -29,10 +29,21 @@ const cfg = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
 };
 const first = cfg.rewrites[0];
 check('first rewrite routes /api/* to /api/index', first?.source === '/api/:path*' && first?.destination === '/api/index', first);
+const sources = cfg.rewrites.map((r) => r.source);
 check(
-  'SPA fallback stays after the API rewrite',
-  cfg.rewrites.some((r) => r.destination === '/index.html' && r.source.includes('api')),
-  cfg.rewrites,
+  'known pages are rewritten to the app shell',
+  ['/trust/?', '/poster/?', '/top-scams/?', '/guides/bank-kyc/?'].every((s) => sources.includes(s)),
+  sources,
+);
+check(
+  'no catch-all rewrite is left',
+  !sources.some((source) => source.includes('?!api/') || source.includes('(.*)')),
+  sources,
+);
+check(
+  'a missing file or unknown path is not rewritten',
+  !sources.some((source) => source === '/:path*'),
+  sources,
 );
 
 const apiFiles = readdirSync('api');

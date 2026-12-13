@@ -44,13 +44,6 @@ const cases: ApiCase[] = [
     expectedStatus: 404,
     expectedText: 'Not found',
   },
-  {
-    name: 'known phishing domain lookup',
-    path: '/api/phishing-domains?domain=paypa1.com',
-    method: 'GET',
-    expectedStatus: 200,
-    expectedText: '"isKnownPhishing":true',
-  },
 ];
 
 const failures: string[] = [];

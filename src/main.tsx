@@ -2,6 +2,7 @@ import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { isGuideSlug } from './lib/guides.ts';
+import ErrorBoundary from './components/ErrorBoundary.tsx';
 import './index.css';
 import { dismissBootScreen } from './lib/bootScreen.ts';
 
@@ -28,7 +29,9 @@ function pageForPath() {
 const bootStartedAt = Date.now();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Suspense fallback={null}>{pageForPath()}</Suspense>
+    <ErrorBoundary>
+      <Suspense fallback={null}>{pageForPath()}</Suspense>
+    </ErrorBoundary>
   </StrictMode>,
 );
 
