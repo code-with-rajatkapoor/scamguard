@@ -26,12 +26,12 @@
       "destination": "/api/index"
     },
     { "source": "/", "destination": "/index.html" },
-    { "source": "/trust/?", "destination": "/index.html" },
-    { "source": "/poster/?", "destination": "/index.html" },
-    { "source": "/top-scams/?", "destination": "/index.html" },
-    { "source": "/guides/bank-kyc/?", "destination": "/index.html" },
-    { "source": "/guides/electricity-bill/?", "destination": "/index.html" },
-    { "source": "/guides/otp-call/?", "destination": "/index.html" },
-    { "source": "/guides/prize-lottery/?", "destination": "/index.html" }
+    { "source": "/trust", "destination": "/index.html" },
+    { "source": "/poster", "destination": "/index.html" },
+    { "source": "/top-scams", "destination": "/index.html" },
+    { "source": "/guides/bank-kyc", "destination": "/index.html" },
+    { "source": "/guides/electricity-bill", "destination": "/index.html" },
+    { "source": "/guides/otp-call", "destination": "/index.html" },
+    { "source": "/guides/prize-lottery", "destination": "/index.html" }
   ]
 }

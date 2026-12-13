@@ -32,7 +32,15 @@ check('first rewrite routes /api/* to /api/index', first?.source === '/api/:path
 const sources = cfg.rewrites.map((r) => r.source);
 check(
   'known pages are rewritten to the app shell',
-  ['/trust/?', '/poster/?', '/top-scams/?', '/guides/bank-kyc/?'].every((s) => sources.includes(s)),
+  ['/trust', '/poster', '/top-scams', '/guides/bank-kyc'].every((s) => sources.includes(s)),
+  sources,
+);
+// A "?" in a rewrite source is not path-to-regexp syntax. Vercel rejects the
+// whole file and the deploy fails with "invalid route source pattern". That is
+// what stopped every deploy after b463aae from going live.
+check(
+  'no rewrite source uses a "?" (Vercel rejects it)',
+  !sources.some((source) => source.includes('?')),
   sources,
 );
 check(
