@@ -21,7 +21,8 @@
     "test:i18n": "tsx test/i18n.test.ts",
     "test:api": "tsx test/api.test.ts",
     "test:assets": "tsx test/assets.test.ts",
-    "test:history": "tsx test/history.test.ts"
+    "test:history": "tsx test/history.test.ts",
+    "test:photo": "tsx test/photoScan.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

@@ -81,6 +81,17 @@ const EN: Record<string, string> = {
   next_step_danger_1: 'Do not pay, reply, or tap any link in this message.',
   next_step_danger_2: 'Block the sender and do not call the number in the message.',
   next_step_danger_3: 'If you already paid or shared a code, call your bank now.',
+  photo_button: 'Check a photo',
+  photo_heading: 'Check a photo of a message',
+  photo_hint: 'Take a photo of the message, or pick one from your phone. We read the words and check them.',
+  photo_reading: 'Reading the photo...',
+  photo_no_text: 'We could not read words in this photo. Take a clearer photo, or paste the message text instead.',
+  photo_failed: 'We could not read this photo. Please try a clearer photo.',
+  photo_read_error: 'Please choose a photo file (PNG, JPG or JPEG).',
+  photo_too_large: 'This photo is too big. Please choose a photo under 10 MB.',
+  photo_note: 'The photo stays on your phone. Only the words we read are checked, like pasted text.',
+  photo_found_text: 'Words we read from your photo',
+  photo_check_words: 'Check these words',
 };
 
 const HI: Record<string, string> = {
@@ -138,6 +149,17 @@ const HI: Record<string, string> = {
   next_step_danger_1: 'इस संदेश में पैसे न भेजें, जवाब न दें और कोई लिंक न दबाएँ।',
   next_step_danger_2: 'भेजने वाले को ब्लॉक करें और संदेश में दिया नंबर न मिलाएँ।',
   next_step_danger_3: 'अगर आपने पैसे भेजे हैं या कोड साझा किया है, तो अभी बैंक को कॉल करें।',
+  photo_button: 'फ़ोटो जाँचें',
+  photo_heading: 'संदेश की फ़ोटो जाँचें',
+  photo_hint: 'संदेश की फ़ोटो लें या फोन से चुनें। हम शब्द पढ़कर जाँचेंगे।',
+  photo_reading: 'फ़ोटो पढ़ी जा रही है...',
+  photo_no_text: 'इस फ़ोटो में शब्द नहीं पढ़ सके। साफ़ फ़ोटो लें, या संदेश का टेक्स्ट चिपकाएँ।',
+  photo_failed: 'यह फ़ोटो नहीं पढ़ सके। कृपया साफ़ फ़ोटो आज़माएँ।',
+  photo_read_error: 'कृपया कोई फ़ोटो फ़ाइल चुनें (पीएनजी, जेपीजी या जेपीईजी)।',
+  photo_too_large: 'यह फ़ोटो बहुत बड़ी है। कृपया 10 एमबी से छोटी फ़ोटो चुनें।',
+  photo_note: 'फ़ोटो आपके फोन पर ही रहती है। सिर्फ़ पढ़े गए शब्द जाँच होते हैं, जैसे चिपकाया गया टेक्स्ट।',
+  photo_found_text: 'आपकी फ़ोटो से पढ़े गए शब्द',
+  photo_check_words: 'इन शब्दों को जाँचें',
 };
 
 const TA: Record<string, string> = {
@@ -195,6 +217,17 @@ const TA: Record<string, string> = {
   next_step_danger_1: 'இந்தச் செய்தியில் பணம் அனுப்பாதீர்கள், பதிலளிக்காதீர்கள், எந்த இணைப்பையும் தட்டாதீர்கள்.',
   next_step_danger_2: 'அனுப்புநரைத் தடுக்கவும், செய்தியில் உள்ள எண்ணை அழைக்காதீர்கள்.',
   next_step_danger_3: 'ஏற்கனவே பணம் அனுப்பியிருந்தால் அல்லது குறியீட்டைப் பகிர்ந்திருந்தால், இப்போதே வங்கியை அழைக்கவும்.',
+  photo_button: 'புகைப்படத்தைச் சரிபார்க்கவும்',
+  photo_heading: 'செய்தியின் புகைப்படத்தைச் சரிபார்க்கவும்',
+  photo_hint: 'செய்தியின் புகைப்படத்தை எடுக்கவும் அல்லது தொலைபேசியிலிருந்து தேர்வு செய்யவும். சொற்களைப் படித்துச் சரிபார்க்கிறோம்.',
+  photo_reading: 'புகைப்படம் படிக்கப்படுகிறது...',
+  photo_no_text: 'இந்தப் புகைப்படத்தில் சொற்களைப் படிக்க முடியவில்லை. தெளிவான புகைப்படம் எடுக்கவும் அல்லது செய்தி உரையை ஒட்டவும்.',
+  photo_failed: 'இந்தப் புகைப்படத்தைப் படிக்க முடியவில்லை. தயவுசெய்து தெளிவான புகைப்படத்தை முயற்சிக்கவும்.',
+  photo_read_error: 'தயவுசெய்து புகைப்படக் கோப்பைத் தேர்வு செய்யவும் (பிஎன்ஜி, ஜேபிஜி அல்லது ஜேபிஈஜி).',
+  photo_too_large: 'இந்தப் புகைப்படம் மிகப் பெரியது. தயவுசெய்து 10 எம்பி-க்குக் கீழ் உள்ள புகைப்படத்தைத் தேர்வு செய்யவும்.',
+  photo_note: 'புகைப்படம் உங்கள் தொலைபேசியிலேயே இருக்கும். படித்த சொற்கள் மட்டுமே சரிபார்க்கப்படும், ஒட்டப்பட்ட உரை போல.',
+  photo_found_text: 'உங்கள் புகைப்படத்திலிருந்து படித்த சொற்கள்',
+  photo_check_words: 'இந்தச் சொற்களைச் சரிபார்க்கவும்',
 };
 
 const TE: Record<string, string> = {
@@ -252,6 +285,17 @@ const TE: Record<string, string> = {
   next_step_danger_1: 'ఈ సందేశంలో డబ్బు పంపవద్దు, జవాబు ఇవ్వవద్దు, ఏ లింక్‌నూ నొక్కవద్దు.',
   next_step_danger_2: 'పంపినవారిని బ్లాక్ చేయండి, సందేశంలోని నంబర్‌కు కాల్ చేయవద్దు.',
   next_step_danger_3: 'ఇప్పటికే డబ్బు పంపినట్లయితే లేదా కోడ్‌ను పంచుకున్నట్లయితే, ఇప్పుడే బ్యాంకుకు కాల్ చేయండి.',
+  photo_button: 'ఫోటోను తనిఖీ చేయండి',
+  photo_heading: 'సందేశం ఫోటోను తనిఖీ చేయండి',
+  photo_hint: 'సందేశం ఫోటోను తీయండి లేదా ఫోన్ నుండి ఎంచుకోండి. మేము పదాలను చదివి తనిఖీ చేస్తాము.',
+  photo_reading: 'ఫోటో చదవబడుతోంది...',
+  photo_no_text: 'ఈ ఫోటోలో పదాలను చదవలేకపోయాము. స్పష్టమైన ఫోటో తీయండి లేదా సందేశ వచనాన్ని పేస్ట్ చేయండి.',
+  photo_failed: 'ఈ ఫోటోను చదవలేకపోయాము. దయచేసి స్పష్టమైన ఫోటోను ప్రయత్నించండి.',
+  photo_read_error: 'దయచేసి ఫోటో ఫైల్‌ను ఎంచుకోండి (పీఎన్‌జీ, జేపీజీ లేదా జేపీఈజీ).',
+  photo_too_large: 'ఈ ఫోటో చాలా పెద్దది. దయచేసి 10 ఎంబీ కంటే తక్కువ ఫోటోను ఎంచుకోండి.',
+  photo_note: 'ఫోటో మీ ఫోన్‌లోనే ఉంటుంది. చదివిన పదాలు మాత్రమే తనిఖీ చేయబడతాయి, పేస్ట్ చేసిన వచనంలాగా.',
+  photo_found_text: 'మీ ఫోటో నుండి చదివిన పదాలు',
+  photo_check_words: 'ఈ పదాలను తనిఖీ చేయండి',
 };
 
 const BN: Record<string, string> = {
@@ -309,6 +353,17 @@ const BN: Record<string, string> = {
   next_step_danger_1: 'এই বার্তায় টাকা পাঠাবেন না, উত্তর দেবেন না, কোনো লিংকে চাপ দেবেন না।',
   next_step_danger_2: 'প্রেরককে ব্লক করুন এবং বার্তার নম্বরে কল করবেন না।',
   next_step_danger_3: 'যদি ইতিমধ্যে টাকা পাঠিয়ে থাকেন বা কোড শেয়ার করে থাকেন, এখনই ব্যাংকে কল করুন।',
+  photo_button: 'ছবি যাচাই করুন',
+  photo_heading: 'বার্তার ছবি যাচাই করুন',
+  photo_hint: 'বার্তার ছবি তুলুন বা ফোন থেকে বেছে নিন। আমরা শব্দ পড়ে যাচাই করব।',
+  photo_reading: 'ছবি পড়া হচ্ছে...',
+  photo_no_text: 'এই ছবিতে শব্দ পড়া যায়নি। পরিষ্কার ছবি তুলুন, বা বার্তার লেখা পেস্ট করুন।',
+  photo_failed: 'এই ছবি পড়া যায়নি। দয়া করে পরিষ্কার ছবি চেষ্টা করুন।',
+  photo_read_error: 'দয়া করে ছবির ফাইল বেছে নিন (পিএনজি, জেপিজি বা জেপিইজি)।',
+  photo_too_large: 'এই ছবিটি খুব বড়। দয়া করে 10 এমবি-এর নিচের ছবি বেছে নিন।',
+  photo_note: 'ছবিটি আপনার ফোনেই থাকে। শুধু পড়া শব্দ যাচাই হয়, পেস্ট করা লেখার মতো।',
+  photo_found_text: 'আপনার ছবি থেকে পড়া শব্দ',
+  photo_check_words: 'এই শব্দ যাচাই করুন',
 };
 
 const MR: Record<string, string> = {
@@ -366,6 +421,17 @@ const MR: Record<string, string> = {
   next_step_danger_1: 'या संदेशात पैसे पाठवू नका, उत्तर देऊ नका आणि कोणतीही लिंक दाबू नका.',
   next_step_danger_2: 'पाठवणाऱ्याला ब्लॉक करा आणि संदेशातील क्रमांकावर फोन करू नका.',
   next_step_danger_3: 'जर तुम्ही आधीच पैसे पाठवले असतील किंवा कोड शेअर केला असेल, तर आत्ताच बँकेला फोन करा.',
+  photo_button: 'फोटो तपासा',
+  photo_heading: 'संदेशाचा फोटो तपासा',
+  photo_hint: 'संदेशाचा फोटो काढा किंवा फोनमधून निवडा. आम्ही शब्द वाचून तपासू.',
+  photo_reading: 'फोटो वाचला जात आहे...',
+  photo_no_text: 'या फोटोतील शब्द वाचता आले नाहीत. स्पष्ट फोटो काढा, किंवा संदेशाचा मजकूर चिकटवा.',
+  photo_failed: 'हा फोटो वाचता आला नाही. कृपया स्पष्ट फोटो वापरून पहा.',
+  photo_read_error: 'कृपया फोटो फایل निवडा (पीएनजी, जेपीजी किंवा जेपीईजी).',
+  photo_too_large: 'हा फोटो खूप मोठा आहे. कृपया 10 एमबी पेक्षा लहान फोटो निवडा.',
+  photo_note: 'फोटो तुमच्या फोनमध्येच राहतो. फक्त वाचलेले शब्द तपासले जातात, चिकटवलेल्या मजकुरासारखे.',
+  photo_found_text: 'तुमच्या फोटोतून वाचलेले शब्द',
+  photo_check_words: 'हे शब्द तपासा',
 };
 
 export const TRANSLATIONS: Record<LangCode, Record<string, string>> = {

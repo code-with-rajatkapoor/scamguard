@@ -42,6 +42,7 @@ import { demoPresets, type DemoPreset } from './components/demoPresets';
 import QrScanner from './components/QrScanner';
 import QrUpload from './components/QrUpload';
 import ScreenshotScanner from './components/ScreenshotScanner';
+import PhotoScanner from './components/PhotoScanner';
 import UrlScanner from './components/UrlScanner';
 import VoiceInput from './components/VoiceInput';
 import BulkAnalyzer from './components/BulkAnalyzer';
@@ -402,6 +403,18 @@ export default function App() {
   const handleAnalyze = useCallback(() => {
     void analyzeSource(inputText);
   }, [analyzeSource, inputText]);
+
+  // Words read from a photo go through the same main check as pasted text:
+  // they fill the text box, then the normal scan runs on them.
+  const handlePhotoText = useCallback(
+    (text: string) => {
+      const clean = text.slice(0, maxChars);
+      setInputText(clean);
+      setActivePresetId(null);
+      void analyzeSource(clean);
+    },
+    [analyzeSource]
+  );
 
   // Android share sheet: the app opens as /?share_text=...&share_url=...
   // Scan that message once, then drop the query so a refresh starts clean.
@@ -815,6 +828,10 @@ export default function App() {
                 />
 
                 <p className="mt-2 text-xs text-slate-500">{t(lang, 'data_note')}</p>
+
+                <div className="mt-3">
+                  <PhotoScanner lang={lang} onText={handlePhotoText} />
+                </div>
 
                 {/* Example list: ready-made messages, no separate judging panel */}
                 <div className="relative mt-3">
