@@ -266,22 +266,22 @@ export default function AnalyticsDashboard({ history }: AnalyticsDashboardProps)
         <p className="py-8 text-center text-sm text-slate-500">No scans yet. Start scanning to see analytics.</p>
       ) : (
         <>
-          <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="rounded-xl bg-slate-900/40 p-4">
+          <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4 items-stretch">
+            <div className="rounded-xl bg-slate-900/40 p-4 flex flex-col h-full">
               <p className="text-2xl font-bold text-white">{data.total}</p>
               <p className="text-xs text-slate-500">Total scans</p>
             </div>
-            <div className="rounded-xl bg-red-500/10 p-4">
+            <div className="rounded-xl bg-red-500/10 p-4 flex flex-col h-full">
               <p className="text-2xl font-bold text-red-400">{data.danger}</p>
               <p className="text-xs text-slate-500">Danger</p>
               <p className="text-xs text-red-400/70">{percent(data.danger)}%</p>
             </div>
-            <div className="rounded-xl bg-yellow-500/10 p-4">
+            <div className="rounded-xl bg-yellow-500/10 p-4 flex flex-col h-full">
               <p className="text-2xl font-bold text-yellow-400">{data.caution}</p>
               <p className="text-xs text-slate-500">Caution</p>
               <p className="text-xs text-yellow-400/70">{percent(data.caution)}%</p>
             </div>
-            <div className="rounded-xl bg-green-500/10 p-4">
+            <div className="rounded-xl bg-green-500/10 p-4 flex flex-col h-full">
               <p className="text-2xl font-bold text-green-400">{data.safe}</p>
               <p className="text-xs text-slate-500">Safe</p>
               <p className="text-xs text-green-400/70">{percent(data.safe)}%</p>

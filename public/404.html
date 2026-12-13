@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Page not found — ScamGuard</title>
     <style>
       body {
@@ -18,6 +19,14 @@
         text-align: center;
         padding: 24px;
       }
+      .shield {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 20px;
+        color: #d4af37;
+      }
+      .brand { font-size: 15px; font-weight: 700; letter-spacing: .04em; margin: 0 0 14px; }
+      .brand span { color: #d4af37; }
       h1 { font-size: 22px; margin: 0 0 8px; }
       p { color: #9ca3af; font-size: 14px; margin: 0 0 20px; }
       a {
@@ -35,9 +44,15 @@
   </head>
   <body>
     <main>
-      <h1>Page not found</h1>
-      <p>This address does not exist on ScamGuard.</p>
-      <a href="/">Check a message</a>
+      <svg class="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1-1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 2.52 0C12.54 3.8 13 5 13 13z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+      <p class="brand"><span>Scam</span>Guard</p>
+      <h1 id="not-found-title">Page not found</h1>
+      <p id="not-found-text">This address does not exist on ScamGuard.</p>
+      <a href="/" id="not-found-link">Check a message</a>
     </main>
+    <script src="/404-lang.js" defer></script>
   </body>
 </html>

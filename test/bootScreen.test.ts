@@ -28,13 +28,14 @@ function latinLetters(value: string): string {
 const html = readFileSync('index.html', 'utf8');
 const main = readFileSync('src/main.tsx', 'utf8');
 const bootLib = readFileSync('src/lib/bootScreen.ts', 'utf8');
+const bootScript = readFileSync('public/boot-lang.js', 'utf8');
 
 // 1. The screen is in the page before the app script, with plain inline styles.
 check('boot screen markup in index.html', /id="boot-screen"/.test(html));
 check('boot screen before root', html.indexOf('id="boot-screen"') < html.indexOf('id="root"'));
 check('boot screen styles are inline', /<style>[\s\S]*#boot-screen/.test(html));
 check('boot screen has a status role', /role="status"/.test(html));
-check('boot screen bar has no file request', !/<link[^>]+boot/.test(html) && !/src="[^"]*boot/.test(html));
+check('boot screen bar has no file request', !/<link[^>]+boot-bar/.test(html) && !/boot-bar[^>]*src=/.test(html));
 
 // 2. No JavaScript: the screen hides itself instead of trapping the user.
 check('noscript hides the boot screen', /<noscript><style>#boot-screen \{ display: none; \}<\/style><\/noscript>/.test(html));
@@ -56,14 +57,17 @@ for (const lang of LANGS) {
     check(`${lang.code} brand differs from English`, brand !== TRANSLATIONS.en.loading_brand);
     check(`${lang.code} brand is native script`, latinLetters(brand ?? '') === '', latinLetters(brand ?? ''));
     check(`${lang.code} hint is native script`, latinLetters(hint ?? '') === '', latinLetters(hint ?? ''));
-    check(`${lang.code} words in inline script`, html.includes(brand ?? '') && html.includes(hint ?? ''));
+    check(`${lang.code} words in boot language file`, bootScript.includes(brand ?? '') && bootScript.includes(hint ?? ''));
   }
 }
 check('English brand exact', t('en', 'loading_brand') === 'Loading ScamGuard…');
 check('English hint exact', t('en', 'loading_hint') === 'Checking for scams…');
 
-// 5. The inline script reads the same saved-language key as the app.
-check('inline script reads saved language', html.includes("localStorage.getItem('scamguard:lang')"));
+// 5. The boot language file reads the same saved-language key as the app.
+// It is a plain file request now, not inline code: the security rule
+// (script-src 'self') blocks inline scripts, so the words never showed live.
+check('boot language file is loaded', html.includes('/boot-lang.js'));
+check('boot language file reads saved language', bootScript.includes("localStorage.getItem('scamguard:lang')"));
 
 // 6. The shield that ships is well-formed (no broken numbers).
 check('shield path is present', /<path d="M20 13c0 5-3\.5/.test(html));
