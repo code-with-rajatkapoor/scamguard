@@ -31,8 +31,9 @@ import {
   submitReport,
   type ReportKind,
 } from './lib/reports';
-import { HELPLINE_NUMBER, LANGS, REPORT_SITE_URL, helpSteps, loadLang, nextSteps, saveLang, reportedTimes, t, type LangCode } from './lib/i18n';
+import { HELPLINE_NUMBER, LANGS, REPORT_SITE_URL, aloneNote as aloneNoteText, helpSteps, loadLang, nextSteps, saveLang, reportedTimes, t, type LangCode } from './lib/i18n';
 import { HISTORY_QUERY_LIMIT, loadedScanIds } from './lib/history';
+import { aloneKind, aloneNoteKey } from './lib/aloneCheck';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
 import RiskMeter from './components/RiskMeter';
 import IndicatorList from './components/IndicatorList';
@@ -962,6 +963,12 @@ export default function App() {
 
                     <div className="flex-1 space-y-4 text-sm leading-relaxed">
                       <p className="text-slate-300">{result.summary}</p>
+
+                      {aloneKind(inputText) !== 'other' && aloneNoteText(lang, aloneNoteKey(inputText, result.riskLevel)) && (
+                        <p className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-slate-300">
+                          {aloneNoteText(lang, aloneNoteKey(inputText, result.riskLevel))}
+                        </p>
+                      )}
 
                       {nextSteps(lang, result.riskLevel).length > 0 && (
                         <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">

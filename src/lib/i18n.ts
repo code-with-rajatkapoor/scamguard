@@ -105,6 +105,11 @@ const EN: Record<string, string> = {
   photo_note: 'The photo stays on your phone. Only the words we read are checked, like pasted text.',
   photo_found_text: 'Words we read from your photo',
   photo_check_words: 'Check these words',
+  alone_link: 'This is only a link. We checked the web address. We cannot see the page itself.',
+  alone_short_link: 'This short link hides its real web address. Do not tap it until you know where it goes.',
+  alone_number_ok: 'This is only a phone number. It looks like a valid Indian mobile number. A number alone does not prove who owns it.',
+  alone_number_bad_safe: 'This does not look like a valid Indian mobile number. Check the digits once more.',
+  alone_number_bad: 'This does not look like a valid Indian mobile number. Check the digits once more.',
 };
 
 const HI: Record<string, string> = {
@@ -186,6 +191,11 @@ const HI: Record<string, string> = {
   photo_note: 'फ़ोटो आपके फोन पर ही रहती है। सिर्फ़ पढ़े गए शब्द जाँच होते हैं, जैसे चिपकाया गया टेक्स्ट।',
   photo_found_text: 'आपकी फ़ोटो से पढ़े गए शब्द',
   photo_check_words: 'इन शब्दों को जाँचें',
+  alone_link: 'यह केवल एक लिंक है। हमने वेब पते की जाँच की है। हम पृष्ठ को नहीं देख सकते हैं।',
+  alone_short_link: 'यह छोटा लिंक अपने असली वेब पते को छिपाता है। जब तक यह न पता हो कि यह कहाँ जाता है, इसे न दबाएँ।',
+  alone_number_ok: 'यह केवल एक फ़ोन नंबर है। यह एक मान्य भारतीय मोबाइल नंबर जैसा लगता है। केवल नंबर से यह साबित नहीं होता कि इसका मालिक कौन है।',
+  alone_number_bad_safe: 'यह मान्य भारतीय मोबाइल नंबर जैसा नहीं लगता। अंक एक बार फिर जाँचें।',
+  alone_number_bad: 'यह मान्य भारतीय मोबाइल नंबर जैसा नहीं लगता। अंक एक बार फिर जाँचें।',
 };
 
 const TA: Record<string, string> = {
@@ -267,6 +277,11 @@ const TA: Record<string, string> = {
   photo_note: 'புகைப்படம் உங்கள் தொலைபேசியிலேயே இருக்கும். படித்த சொற்கள் மட்டுமே சரிபார்க்கப்படும், ஒட்டப்பட்ட உரை போல.',
   photo_found_text: 'உங்கள் புகைப்படத்திலிருந்து படித்த சொற்கள்',
   photo_check_words: 'இந்தச் சொற்களைச் சரிபார்க்கவும்',
+  alone_link: 'இது ஒரு இணைப்பு மட்டுமே. நாங்கள் வலை முகவரியைச் சரிபார்த்தோம். பக்கத்தை எங்களால் பார்க்க முடியாது.',
+  alone_short_link: 'இந்த குறுகிய இணைப்பு அதன் உண்மையான வலை முகவரியை மறைக்கிறது. அது எங்கே போகிறது என்று தெரியும் வரை அதைத் தட்டாதீர்கள்.',
+  alone_number_ok: 'இது ஒரு தொலைபேசி எண் மட்டுமே. இது செல்லுபடியாகும் இந்திய கைபேசி எண் போல் தெரிகிறது. எண் மட்டும் அதன் உரிமையாளர் யார் என்று நிரூபிக்காது.',
+  alone_number_bad_safe: 'இது செல்லுபடியாகும் இந்திய கைபேசி எண் போல் தெரியவில்லை. இலக்கங்களை மீண்டும் ஒருமுறை சரிபார்க்கவும்.',
+  alone_number_bad: 'இது செல்லுபடியாகும் இந்திய கைபேசி எண் போல் தெரியவில்லை. இலக்கங்களை மீண்டும் ஒருமுறை சரிபார்க்கவும்.',
 };
 
 const TE: Record<string, string> = {
@@ -348,6 +363,11 @@ const TE: Record<string, string> = {
   photo_note: 'ఫోటో మీ ఫోన్‌లోనే ఉంటుంది. చదివిన పదాలు మాత్రమే తనిఖీ చేయబడతాయి, పేస్ట్ చేసిన వచనంలాగా.',
   photo_found_text: 'మీ ఫోటో నుండి చదివిన పదాలు',
   photo_check_words: 'ఈ పదాలను తనిఖీ చేయండి',
+  alone_link: 'ఇది ఒక లింక్ మాత్రమే. మేము వెబ్ చిరునామాను తనిఖీ చేసాము. పేజీని మేము చూడలేము.',
+  alone_short_link: 'ఈ చిన్న లింక్ దాని నిజమైన వెబ్ చిరునామాను దాచుతుంది. అది ఎక్కడికి వెళ్తుందో తెలిసే వరకు దాన్ని నొక్కవద్దు.',
+  alone_number_ok: 'ఇది ఒక ఫోన్ నంబర్ మాత్రమే. ఇది చెల్లుబాటు అయ్యే భారతీయ మొబైల్ నంబర్ లాగా ఉంది. నంబర్ మాత్రమే దాని యజమాని ఎవరో నిరూపించదు.',
+  alone_number_bad_safe: 'ఇది చెల్లుబాటు అయ్యే భారతీయ మొబైల్ నంబర్ లాగా లేదు. అంకెలను మరోసారి తనిఖీ చేయండి.',
+  alone_number_bad: 'ఇది చెల్లుబాటు అయ్యే భారతీయ మొబైల్ నంబర్ లాగా లేదు. అంకెలను మరోసారి తనిఖీ చేయండి.',
 };
 
 const BN: Record<string, string> = {
@@ -429,6 +449,11 @@ const BN: Record<string, string> = {
   photo_note: 'ছবিটি আপনার ফোনেই থাকে। শুধু পড়া শব্দ যাচাই হয়, পেস্ট করা লেখার মতো।',
   photo_found_text: 'আপনার ছবি থেকে পড়া শব্দ',
   photo_check_words: 'এই শব্দ যাচাই করুন',
+  alone_link: 'এটি শুধু একটি লিঙ্ক। আমরা ওয়েব ঠিকানা পরীক্ষা করেছি। আমরা পাতাটি দেখতে পারি না।',
+  alone_short_link: 'এই ছোট লিঙ্কটি তার আসল ওয়েব ঠিকানা আড়াল করে। এটি কোথায় যায় না জানা পর্যন্ত এতে চাপ দেবেন না।',
+  alone_number_ok: 'এটি শুধু একটি ফোন নম্বর। এটি একটি বৈধ ভারতীয় মোবাইল নম্বরের মতো দেখাচ্ছে। শুধু নম্বর দিয়েই এর মালিক কে তা প্রমাণ হয় না।',
+  alone_number_bad_safe: 'এটি বৈধ ভারতীয় মোবাইল নম্বরের মতো দেখাচ্ছে না। অঙ্কগুলি আরেকবার পরীক্ষা করুন।',
+  alone_number_bad: 'এটি বৈধ ভারতীয় মোবাইল নম্বরের মতো দেখাচ্ছে না। অঙ্কগুলি আরেকবার পরীক্ষা করুন।',
 };
 
 const MR: Record<string, string> = {
@@ -510,6 +535,11 @@ const MR: Record<string, string> = {
   photo_note: 'फोटो तुमच्या फोनमध्येच राहतो. फक्त वाचलेले शब्द तपासले जातात, चिकटवलेल्या मजकुरासारखे.',
   photo_found_text: 'तुमच्या फोटोतून वाचलेले शब्द',
   photo_check_words: 'हे शब्द तपासा',
+  alone_link: 'हे फक्त एक लिंक आहे. आम्ही वेब पत्ता तपासला आहे. आम्हाला पृष्ठ पाहता येत नाही.',
+  alone_short_link: 'ही लहान लिंक तिचा खरा वेब पत्ता लपवते. ती कुठे जाते हे कळल्याशिवाय तिला दाबू नका.',
+  alone_number_ok: 'हा फक्त एक फोन नंबर आहे. हा वैध भारतीय मोबाइल नंबरसारखा दिसतो. केवळ नंबरवरून त्याचा मालक कोण आहे हे सिद्ध होत नाही.',
+  alone_number_bad_safe: 'हा वैध भारतीय मोबाइल नंबरसारखा दिसत नाही. अंक पुन्हा एकदा तपासा.',
+  alone_number_bad: 'हा वैध भारतीय मोबाइल नंबरसारखा दिसत नाही. अंक पुन्हा एकदा तपासा.',
 };
 
 export const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
@@ -586,6 +616,11 @@ export const REPORT_SITE_URL = 'https://cybercrime.gov.in/';
 export function helpSteps(lang: LangCode, level: string): string[] {
   if (level !== 'danger') return [];
   return [1, 2, 3].map((step) => t(lang, `help_step_${step}`));
+}
+
+/** The one plain line shown when the whole check was one link or one number. */
+export function aloneNote(lang: LangCode, key: string): string {
+  return key ? t(lang, key) : '';
 }
 
 /** The saved language, or English. */
