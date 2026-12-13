@@ -82,15 +82,15 @@ export async function sendCounter(event: CounterEvent, detail?: { level?: string
 
   const level = detail?.level === 'safe' || detail?.level === 'caution' || detail?.level === 'danger' ? detail.level : null;
   const lang = detail?.lang && ['en', 'hi', 'ta', 'te', 'bn', 'mr'].includes(detail.lang) ? detail.lang : null;
-  const scanLevel = level ? `${level}:${lang ?? ''}` : lang;
 
   try {
+    // Only columns the table has. An extra field makes the whole insert
+    // fail, so the counter row would never land.
     const { error } = await db.from(EVENTS_TABLE).insert({
       event,
       level,
       lang,
       visitor: visitorCode(),
-      scan_level: scanLevel,
     });
     if (error) {
       console.warn('ScamGuard counters: insert failed:', error.message);
@@ -152,7 +152,6 @@ export async function sendFeedback(verdict: FeedbackVerdict, level: string | nul
       event: verdict === 'right' ? 'feedback_right' : 'feedback_wrong',
       level: safeLevel,
       score: safeScore,
-      scan_level: safeLevel ? `${safeLevel}:${safeScore ?? ''}` : null,
     });
     if (error) {
       console.warn('ScamGuard feedback: insert failed:', error.message);
