@@ -34,7 +34,8 @@
     "test:routing": "tsx test/vercelRouting.test.ts",
     "test:supabase-shape": "tsx test/supabaseShape.test.ts",
     "test:policies": "tsx test/supabasePolicies.test.ts",
-    "test:local-history": "tsx test/localHistory.test.ts"
+    "test:local-history": "tsx test/localHistory.test.ts",
+    "test:run-once": "tsx test/runOnceSql.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
