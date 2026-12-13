@@ -74,6 +74,13 @@ const EN: Record<string, string> = {
   rule_investment_scam: 'It promises quick profit from crypto or an investment.',
   rule_job_scam: 'It offers a job that does not exist.',
   rule_typosquatting: 'It uses a fake web address that looks like a real brand.',
+  next_steps_heading: 'What to do now',
+  next_step_caution_1: 'Do not pay, reply, or tap any link in this message.',
+  next_step_caution_2: 'Check with the bank or company on its official number or app.',
+  next_step_caution_3: 'If you already shared a code, call your bank now.',
+  next_step_danger_1: 'Do not pay, reply, or tap any link in this message.',
+  next_step_danger_2: 'Block the sender and do not call the number in the message.',
+  next_step_danger_3: 'If you already paid or shared a code, call your bank now.',
 };
 
 const HI: Record<string, string> = {
@@ -124,6 +131,13 @@ const HI: Record<string, string> = {
   rule_investment_scam: 'यह क्रिप्टो या निवेश में जल्दी मुनाफे का वादा करता है।',
   rule_job_scam: 'यह ऐसी नौकरी देने का वादा करता है जो है ही नहीं।',
   rule_typosquatting: 'यह असली ब्रांड जैसा दिखने वाला नकली पता इस्तेमाल करता है।',
+  next_steps_heading: 'अब क्या करें',
+  next_step_caution_1: 'इस संदेश में पैसे न भेजें, जवाब न दें और कोई लिंक न दबाएँ।',
+  next_step_caution_2: 'बैंक या कंपनी के आधिकारिक नंबर या ऐप से खुद जाँचें।',
+  next_step_caution_3: 'अगर आपने कोई कोड साझा किया है, तो अभी बैंक को कॉल करें।',
+  next_step_danger_1: 'इस संदेश में पैसे न भेजें, जवाब न दें और कोई लिंक न दबाएँ।',
+  next_step_danger_2: 'भेजने वाले को ब्लॉक करें और संदेश में दिया नंबर न मिलाएँ।',
+  next_step_danger_3: 'अगर आपने पैसे भेजे हैं या कोड साझा किया है, तो अभी बैंक को कॉल करें।',
 };
 
 const TA: Record<string, string> = {
@@ -174,6 +188,13 @@ const TA: Record<string, string> = {
   rule_investment_scam: 'கிரிப்டோ அல்லது முதலீட்டில் விரைவு லாபம் வாக்குறுதி அளிக்கப்படுகிறது.',
   rule_job_scam: 'இல்லாத வேலையை வழங்குவதாகக் கூறுகிறது.',
   rule_typosquatting: 'உண்மையான பிராண்டைப் போலத் தோன்றும் போலி இணைய முகவரி பயன்படுத்தப்படுகிறது.',
+  next_steps_heading: 'இப்போது என்ன செய்ய வேண்டும்',
+  next_step_caution_1: 'இந்தச் செய்தியில் பணம் அனுப்பாதீர்கள், பதிலளிக்காதீர்கள், எந்த இணைப்பையும் தட்டாதீர்கள்.',
+  next_step_caution_2: 'வங்கி அல்லது நிறுவனத்தின் அதிகாரப்பூர்வ எண் அல்லது செயலி மூலம் நீங்களே சரிபார்க்கவும்.',
+  next_step_caution_3: 'ஏற்கனவே குறியீட்டைப் பகிர்ந்திருந்தால், இப்போதே வங்கியை அழைக்கவும்.',
+  next_step_danger_1: 'இந்தச் செய்தியில் பணம் அனுப்பாதீர்கள், பதிலளிக்காதீர்கள், எந்த இணைப்பையும் தட்டாதீர்கள்.',
+  next_step_danger_2: 'அனுப்புநரைத் தடுக்கவும், செய்தியில் உள்ள எண்ணை அழைக்காதீர்கள்.',
+  next_step_danger_3: 'ஏற்கனவே பணம் அனுப்பியிருந்தால் அல்லது குறியீட்டைப் பகிர்ந்திருந்தால், இப்போதே வங்கியை அழைக்கவும்.',
 };
 
 const TE: Record<string, string> = {
@@ -224,6 +245,13 @@ const TE: Record<string, string> = {
   rule_investment_scam: 'క్రిప్టో లేదా పెట్టుబడిలో త్వరిత లాభాన్ని వాగ్దానం చేస్తుంది.',
   rule_job_scam: 'లేని ఉద్యోగాన్ని ఇస్తామని చెబుతుంది.',
   rule_typosquatting: 'నిజమైన బ్రాండ్‌లా కనిపించే నకిలీ చిరునామాను ఉపయోగిస్తుంది.',
+  next_steps_heading: 'ఇప్పుడు ఏమి చేయాలి',
+  next_step_caution_1: 'ఈ సందేశంలో డబ్బు పంపవద్దు, జవాబు ఇవ్వవద్దు, ఏ లింక్‌నూ నొక్కవద్దు.',
+  next_step_caution_2: 'బ్యాంకు లేదా కంపెనీ అధికారిక నంబర్ లేదా యాప్ ద్వారా మీరే తనిఖీ చేయండి.',
+  next_step_caution_3: 'ఇప్పటికే కోడ్‌ను పంచుకున్నట్లయితే, ఇప్పుడే బ్యాంకుకు కాల్ చేయండి.',
+  next_step_danger_1: 'ఈ సందేశంలో డబ్బు పంపవద్దు, జవాబు ఇవ్వవద్దు, ఏ లింక్‌నూ నొక్కవద్దు.',
+  next_step_danger_2: 'పంపినవారిని బ్లాక్ చేయండి, సందేశంలోని నంబర్‌కు కాల్ చేయవద్దు.',
+  next_step_danger_3: 'ఇప్పటికే డబ్బు పంపినట్లయితే లేదా కోడ్‌ను పంచుకున్నట్లయితే, ఇప్పుడే బ్యాంకుకు కాల్ చేయండి.',
 };
 
 const BN: Record<string, string> = {
@@ -274,6 +302,13 @@ const BN: Record<string, string> = {
   rule_investment_scam: 'ক্রিপ্টো বা বিনিয়োগে দ্রুত লাভের প্রতিশ্রুতি দেওয়া হয়।',
   rule_job_scam: 'যে চাকরি নেই, এমন চাকরির প্রস্তাব দেওয়া হয়।',
   rule_typosquatting: 'আসল ব্র্যান্ডের মতো দেখতে নকল ঠিকানা ব্যবহার করা হয়।',
+  next_steps_heading: 'এখন কী করবেন',
+  next_step_caution_1: 'এই বার্তায় টাকা পাঠাবেন না, উত্তর দেবেন না, কোনো লিংকে চাপ দেবেন না।',
+  next_step_caution_2: 'ব্যাংক বা কোম্পানির অফিসিয়াল নম্বর বা অ্যাপ দিয়ে নিজে যাচাই করুন।',
+  next_step_caution_3: 'যদি ইতিমধ্যে কোড শেয়ার করে থাকেন, এখনই ব্যাংকে কল করুন।',
+  next_step_danger_1: 'এই বার্তায় টাকা পাঠাবেন না, উত্তর দেবেন না, কোনো লিংকে চাপ দেবেন না।',
+  next_step_danger_2: 'প্রেরককে ব্লক করুন এবং বার্তার নম্বরে কল করবেন না।',
+  next_step_danger_3: 'যদি ইতিমধ্যে টাকা পাঠিয়ে থাকেন বা কোড শেয়ার করে থাকেন, এখনই ব্যাংকে কল করুন।',
 };
 
 const MR: Record<string, string> = {
@@ -324,6 +359,13 @@ const MR: Record<string, string> = {
   rule_investment_scam: 'क्रिप्टो किंवा गुंतवणुकीत लवकर नफ्याचे आश्वासन दिले जाते.',
   rule_job_scam: 'जी नोकरी नाही ती देण्याचे आश्वासन दिले जाते.',
   rule_typosquatting: 'खऱ्या ब्रँडसारखा दिसणारा बनावट पत्ता वापरला जातो.',
+  next_steps_heading: 'आता काय करावे',
+  next_step_caution_1: 'या संदेशात पैसे पाठवू नका, उत्तर देऊ नका आणि कोणतीही लिंक दाबू नका.',
+  next_step_caution_2: 'बँक किंवा कंपनीच्या अधिकृत क्रमांकावरून किंवा अ‍ॅपवरून स्वतः तपासा.',
+  next_step_caution_3: 'जर तुम्ही आधीच कोड शेअर केला असेल, तर आत्ताच बँकेला फोन करा.',
+  next_step_danger_1: 'या संदेशात पैसे पाठवू नका, उत्तर देऊ नका आणि कोणतीही लिंक दाबू नका.',
+  next_step_danger_2: 'पाठवणाऱ्याला ब्लॉक करा आणि संदेशातील क्रमांकावर फोन करू नका.',
+  next_step_danger_3: 'जर तुम्ही आधीच पैसे पाठवले असतील किंवा कोड शेअर केला असेल, तर आत्ताच बँकेला फोन करा.',
 };
 
 export const TRANSLATIONS: Record<LangCode, Record<string, string>> = {
@@ -376,6 +418,15 @@ export function tCount(lang: LangCode, key: string, n: number): string {
 /** "Reported 1 time" for one report, "Reported 3 times" for more. */
 export function reportedTimes(lang: LangCode, n: number): string {
   return n === 1 ? t(lang, 'reported_once') : tCount(lang, 'reported_times', n);
+}
+
+/**
+ * Short what-to-do-next steps for a result. Safe results get no steps,
+ * so a clean result stays clean. Caution and danger each get three steps.
+ */
+export function nextSteps(lang: LangCode, level: string): string[] {
+  if (level !== 'caution' && level !== 'danger') return [];
+  return [1, 2, 3].map((step) => t(lang, `next_step_${level}_${step}`));
 }
 
 /** The saved language, or English. */

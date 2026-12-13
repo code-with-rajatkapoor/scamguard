@@ -31,7 +31,7 @@ import {
   submitReport,
   type ReportKind,
 } from './lib/reports';
-import { LANGS, loadLang, saveLang, reportedTimes, t, type LangCode } from './lib/i18n';
+import { LANGS, loadLang, nextSteps, saveLang, reportedTimes, t, type LangCode } from './lib/i18n';
 import { HISTORY_QUERY_LIMIT } from './lib/history';
 import type { ScanResult, ScanRecord, ThreatMatch, IndicatorSeverity } from '@/types';
 import RiskMeter from './components/RiskMeter';
@@ -924,6 +924,19 @@ export default function App() {
 
                     <div className="flex-1 space-y-4 text-sm leading-relaxed">
                       <p className="text-slate-300">{result.summary}</p>
+
+                      {nextSteps(lang, result.riskLevel).length > 0 && (
+                        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                            {t(lang, 'next_steps_heading')}
+                          </h3>
+                          <ol className="mt-2 list-decimal space-y-1 pl-5 text-slate-300">
+                            {nextSteps(lang, result.riskLevel).map((step) => (
+                              <li key={step}>{step}</li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
 
                       {savedToHistory && (
                         <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">

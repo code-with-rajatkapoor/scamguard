@@ -4,7 +4,7 @@
 // every language, in native script only, and a missing key must fall back to
 // English instead of showing a blank or a raw key name.
 
-import { LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, reportedTimes, t } from '../src/lib/i18n';
+import { LANGS, LATIN_ALLOW_LIST, TRANSLATIONS, nextSteps, reportedTimes, t } from '../src/lib/i18n';
 
 const failures: string[] = [];
 const nonEnglish = LANGS.filter((language) => language.code !== 'en');
@@ -97,7 +97,38 @@ console.log(`[${hindiThreeOk ? 'PASS' : 'FAIL'}] Hindi count 3 out=${JSON.string
 if (!hindiOneOk) failures.push('Hindi count 1 does not use the singular key');
 if (!hindiThreeOk) failures.push('Hindi count 3 does not use the plural key');
 
-// 6. Three readable samples per language.
+// 6. What-to-do-next steps: none for safe, three steps for caution and for
+// danger, in every language, in the right order and in the right script.
+let stepsOk = true;
+for (const language of LANGS) {
+  const safeOk = nextSteps(language.code, 'safe').length === 0;
+  const unknownOk = nextSteps(language.code, 'unknown').length === 0;
+  const caution = nextSteps(language.code, 'caution');
+  const danger = nextSteps(language.code, 'danger');
+  const sizeOk = caution.length === 3 && danger.length === 3;
+  const orderOk =
+    sizeOk &&
+    caution.every((step, index) => step === TRANSLATIONS[language.code][`next_step_caution_${index + 1}`]) &&
+    danger.every((step, index) => step === TRANSLATIONS[language.code][`next_step_danger_${index + 1}`]);
+  const textOk = sizeOk && [...caution, ...danger].every((step) => typeof step === 'string' && step.trim() !== '');
+  const scriptOk =
+    language.code === 'en' ? true : [...caution, ...danger].every((step) => latinLetters(step) === '');
+  const headingOk = t(language.code, 'next_steps_heading').trim() !== '';
+  const ok = safeOk && unknownOk && sizeOk && orderOk && textOk && scriptOk && headingOk;
+  console.log(
+    `[${ok ? 'PASS' : 'FAIL'}] ${language.english.padEnd(8)} next steps ` +
+      `(safe=${nextSteps(language.code, 'safe').length} caution=${caution.length} danger=${danger.length}` +
+      (ok ? '' : ` safeOk=${safeOk} sizeOk=${sizeOk} orderOk=${orderOk} textOk=${textOk} scriptOk=${scriptOk} headingOk=${headingOk}`) +
+      ')'
+  );
+  if (!ok) {
+    stepsOk = false;
+    failures.push(`${language.english}: next steps are wrong for safe, caution or danger`);
+  }
+}
+console.log(`[${stepsOk ? 'PASS' : 'FAIL'}] next steps in all 6 languages at both warning levels`);
+
+// 7. Three readable samples per language.
 const samples = ['heading', 'level_danger', 'rule_urgency'];
 console.log('\nSamples:');
 for (const language of LANGS) {
