@@ -26,6 +26,8 @@ const rules: Rule[] = [
       /\b(urgen(t|cy)|immediate(ly)?|act now|right now|asap|before it(?:'s| is)? too late|expires?\s*(today|tonight|in \d+|soon)|last (chance|warning|notice)|final (notice|warning|reminder))\b/gi,
       /\b\d+\s*(hour|hr|minute|min)s?\s*(left|remaining|until|before)\b/gi,
       /\baccount\s*(will be|is being)\s*(closed|suspended|terminated|locked|disabled|deactivated)\b/gi,
+      // Transliterated Hindi urgency, as in voice-note style text: "turant", "jaldi karo".
+      /\b(turant|turant hi|jaldi karo|jaldi se karo)\b/gi,
     ],
   },
   // Fear & Threats
@@ -41,6 +43,8 @@ const rules: Rule[] = [
       /\b(suspend(ed|ing)?|terminat(e|ed|ing)|deactivat(e|ed|ing)|close (your )?account|freeze|block(ed|ing)?|ban(ned|ning)?)\b/gi,
       /\b(owe|debt|tax|penalty|fine|unpaid|overdue|audit|irs|revenue)\b/gi,
       /\b(consequenc(e|es)|penalt(y|ies)|charg(e|ed|ing)\s*(you|against))\b/gi,
+      // Transliterated Hindi disconnect threats: "connection kat jayega", "band ho jayega".
+      /\b(connection kat jayega|kat jayega|kat jayegi|kat jayenge|band ho jayega|band ho jayegi)\b/gi,
     ],
   },
   // Money / Financial Requests
@@ -58,6 +62,9 @@ const rules: Rule[] = [
       /\b(processing fee|transfer fee|clearance fee|registration fee|delivery fee|release fee)\b/gi,
       // A rupee amount after a payment verb, for example "pay Rs 500".
       /\b(pay|send|transfer|deposit|remit)\s+(rs\.?|inr|rupees?|₹)\s*[\d,]+/gi,
+      // Mixed Hindi-English money verbs with a rupee amount, either order.
+      /\b(?:rs\.?|inr|rupees?|₹)\s*[\d,]+\s+(?:bhej\w*|daal\w*|dalo)\b/gi,
+      /\b(?:bhej\w*|daal\w*|dalo)\s+(?:do\s+|dijiye\s+)?(?:rs\.?|inr|rupees?|₹)\s*[\d,]+/gi,
       /\b(claim your|you(?:'ve| have) (won|been selected|been chosen))\b/gi,
     ],
   },
@@ -212,6 +219,8 @@ const rules: Rule[] = [
       /\b(crypto|bitcoin|btc|ethereum|eth|nft|mining|trading (signals?|bot)|forex|binary options|invest(ment)? (opportunity|platform|scheme|guaranteed))\b/gi,
       /\b(double|triple|multiply|grow) your (money|investment|crypto|bitcoin|funds)\b/gi,
       /\b(return(s)? of \d+%|roi of \d+%|guaranteed (return|profit| ROI))\b/gi,
+      // Mixed Hindi-English promise of doubled money: "paisa double", "profit milega".
+      /\b(paisa double|double paisa|paisa dugna|paisa doguna|profit milega|munafa milega)\b/gi,
     ],
   },
   // Employment / Job Scam

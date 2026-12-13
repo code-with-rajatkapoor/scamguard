@@ -99,6 +99,42 @@ const borderlineScamCases: ScamCase[] = [
     65,
     86
   ),
+  // Realistic shapes: transliterated Hindi, no brand, no link. Scores pinned.
+  scam(
+    'matrimonial visa fee (Rs amount first)',
+    'Namaste aunty ji, ladka America mein job karta hai. Shaadi pakki karne ke liye pehle Rs 15,000 bhejo, visa ki fee hai. Kal ticket bhej dunga.',
+    'caution',
+    30,
+    30
+  ),
+  scam(
+    'investment paisa double (Hinglish)',
+    'Sirf 7 din mein paisa double! Rs 10,000 dalo, Rs 20,000 milega. Daily profit screenshot group mein hai. Join karo abhi.',
+    'caution',
+    30,
+    54
+  ),
+  scam(
+    'electricity disconnect (turant)',
+    'Bijli vibhag: Aapka bill pending hai, kal connection kat jayega. Call karo 98765 43210 par aur turant payment karo.',
+    'caution',
+    30,
+    54
+  ),
+  scam(
+    'family emergency (bhej do Rs)',
+    'Mummy, main accident mein hoon, hospital mein paisa chahiye. Turant Rs 20,000 bhej do is number par, call mat karo.',
+    'danger',
+    65,
+    70
+  ),
+  scam(
+    'polite collect request (bhej dijiye Rs)',
+    'Namaste, aapko ek payment request bheji hai. Pehle Rs 199 bhej dijiye, baaki paisa kal milega. Dhanyavaad.',
+    'caution',
+    30,
+    30
+  ),
 ];
 
 const safeCases: SafeCase[] = [
@@ -122,6 +158,9 @@ const safeCases: SafeCase[] = [
   ),
   // A plain amount of money with no payment verb must not trip the new rule.
   safe('chat about a price', 'The tickets cost 500 rupees each, we can book on Thursday.', 30, 0),
+  // No money verb and no doom word: a plain Hindi chat stays safe.
+  safe('office meeting (Hinglish, no urgency verb)', 'Kal subah 10 baje meeting hai, design review karenge. Koi kaam nahi hai.', 30, 0),
+  safe('friend repay (future, no bhej Rs form)', 'Hi, I will return the Rs 500 I borrowed tomorrow evening when I reach home.', 30, 0),
 ];
 
 const emptyCase: SafeCase = {
