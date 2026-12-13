@@ -12,7 +12,7 @@ export default defineConfig({
       // reader, PDF report, charts) load on demand and are cached the first
       // time a person opens them, so saving the app does not pull 2 MB.
       workbox: {
-        // The share card (og-image.png) is for crawlers, not for the app,
+        // The share card (og-image.jpg) is for crawlers, not for the app,
         // so it stays out of the offline cache.
         globPatterns: [
           'index.html',

@@ -3,7 +3,7 @@
 // This test proves App.tsx and main.tsx use lazy loading for them, and
 // that vercel.json always sends the safety headers.
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 
 let failures = 0;
 function check(name: string, ok: boolean, out?: unknown) {
@@ -30,10 +30,11 @@ check('PDF report still loads on demand', app.includes("await import('./lib/expo
 check('photo reader still loads tesseract on demand', readFileSync('src/components/PhotoScanner.tsx', 'utf8').includes("await import('tesseract.js')"));
 
 // The share card and the not-found page are real files now.
-check('share image exists', existsSync('public/og-image.png'));
+check('share image exists', existsSync('public/og-image.jpg'));
 check('not-found page exists', existsSync('public/404.html'));
 const indexHtml = readFileSync('index.html', 'utf8');
-check('share image is named in the page', indexHtml.includes('/og-image.png'));
+check('share image is named in the page', indexHtml.includes('/og-image.jpg'));
+check('share image is under 150 KB', statSync('public/og-image.jpg').size < 150 * 1024, statSync('public/og-image.jpg').size);
 check('page states its canonical address', indexHtml.includes('rel="canonical"'));
 const chartSource = readFileSync('src/components/AnalyticsDashboard.tsx', 'utf8');
 check('the chart page imports no chart library', !/from\s+['"]recharts['"]/.test(chartSource));
