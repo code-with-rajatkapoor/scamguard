@@ -98,7 +98,7 @@ interface LineChartProps {
   fixedMax?: number;
 }
 
-function LineChart({ values, labels, color, caption, fixedMax }: LineChartProps) {
+export function LineChart({ values, labels, color, caption, fixedMax }: LineChartProps) {
   if (values.length === 0) {
     return <p className="text-sm text-slate-500">No data in this period.</p>;
   }

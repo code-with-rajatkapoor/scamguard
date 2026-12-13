@@ -36,7 +36,8 @@
     "test:policies": "tsx test/supabasePolicies.test.ts",
     "test:local-history": "tsx test/localHistory.test.ts",
     "test:run-once": "tsx test/runOnceSql.test.ts",
-    "test:bundle": "tsx test/bundleSplit.test.ts"
+    "test:bundle": "tsx test/bundleSplit.test.ts",
+    "test:charts": "tsx --tsconfig tsconfig.app.json test/riskChart.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
