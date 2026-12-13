@@ -10,9 +10,68 @@
     <meta property="og:image" content="https://scamguard-omega.vercel.app/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>ScamGuard — Scam Text Detector</title>
+    <style>
+      /* Boot screen: plain inline styles, no file request. The app script
+         removes it with a fade once the page is ready. */
+      #boot-screen {
+        position: fixed; inset: 0; z-index: 100;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+        background: #0a0a14; color: #f8fafc;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        transition: opacity .45s ease;
+      }
+      #boot-screen.boot-done { opacity: 0; pointer-events: none; }
+      .boot-shield { width: 64px; height: 64px; color: #d4af37; animation: bootPulse 1.6s ease-in-out infinite; }
+      .boot-brand { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+      .boot-hint { font-size: 14px; color: #9ca3af; }
+      .boot-bar { width: 180px; height: 6px; border-radius: 9999px; background: rgba(212,175,55,.15); overflow: hidden; }
+      .boot-bar-fill { height: 100%; width: 40%; border-radius: 9999px;
+        background: linear-gradient(90deg, #d4af37, #00d4ff); animation: bootSlide 1.2s ease-in-out infinite; }
+      @keyframes bootPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: .75; } }
+      @keyframes bootSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(290%); } }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-shield, .boot-bar-fill { animation: none; }
+        #boot-screen { transition: none; }
+      }
+    </style>
+    <noscript><style>#boot-screen { display: none; }</style></noscript>
   </head>
   <body>
+    <div id="boot-screen" role="status" aria-label="Loading ScamGuard">
+      <svg class="boot-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1-1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 2.52 0C12.54 3.8 13 5 13 13z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+      <div class="boot-brand" id="boot-brand">Loading ScamGuard…</div>
+      <div class="boot-bar" aria-hidden="true"><div class="boot-bar-fill"></div></div>
+      <div class="boot-hint" id="boot-hint">Checking for scams…</div>
+    </div>
     <div id="root"></div>
+    <script>
+      // Saved language for the boot screen, before the app loads.
+      try {
+        var bootTitle = {
+          hi: 'ScamGuard लोड हो रहा है…',
+          ta: 'ScamGuard ஏற்றப்படுகிறது…',
+          te: 'ScamGuard లోడ్ అవుతోంది…',
+          bn: 'ScamGuard লোড হচ্ছে…',
+          mr: 'ScamGuard लोड होत आहे…'
+        };
+        var bootHint = {
+          hi: 'घोटालों की जाँच हो रही है…',
+          ta: 'மோசடிகளைச் சரிபார்க்கிறோம்…',
+          te: 'మోసాలను తనిఖీ చేస్తున్నాం…',
+          bn: 'প্রতারণা খোঁজা হচ্ছে…',
+          mr: 'फसवणूक तपासली जात आहे…'
+        };
+        var savedLang = localStorage.getItem('scamguard:lang');
+        if (savedLang && bootTitle[savedLang]) {
+          document.getElementById('boot-brand').textContent = bootTitle[savedLang];
+          document.getElementById('boot-hint').textContent = bootHint[savedLang];
+          document.getElementById('boot-screen').setAttribute('aria-label', bootTitle[savedLang]);
+        }
+      } catch (e) { /* English stays. */ }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -26,7 +26,8 @@
     "test:photo": "tsx test/photoScan.test.ts",
     "test:speak": "tsx test/speakResult.test.ts",
     "test:top-page": "tsx test/topScamsPage.test.ts",
-    "test:labels": "tsx test/reasonLabels.test.ts"
+    "test:labels": "tsx test/reasonLabels.test.ts",
+    "test:boot": "tsx test/bootScreen.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
