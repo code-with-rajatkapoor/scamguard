@@ -39,27 +39,117 @@ function weekLabel(date: Date): string {
   return start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-/** One line over the points. Returns "" when there is nothing to draw. */
-function linePoints(values: number[], width = 300, height = 120, pad = 8): string {
-  if (values.length === 0) return '';
-  if (values.length === 1) return `${pad},${height - pad} ${width - pad},${height - pad}`;
-  const max = Math.max(...values, 1);
-  const step = (width - pad * 2) / (values.length - 1);
-  return values
-    .map((value, index) => `${pad + index * step},${height - pad - (value / max) * (height - pad * 2)}`)
-    .join(' ');
+// Chart frame in SVG units. Room on the left and at the bottom keeps the
+// numbers and the date labels out of the line.
+const CHART = { width: 300, height: 130, left: 26, right: 8, top: 10, bottom: 22 };
+const INNER_W = CHART.width - CHART.left - CHART.right;
+const INNER_H = CHART.height - CHART.top - CHART.bottom;
+
+/** One row per calendar day between the first and the last scan.
+ *  A day with no scans stays in the list as a zero, so the dates on the
+ *  axis stay evenly spaced instead of jumping over the quiet day. */
+function filledDays(
+  sorted: ScanRecord[],
+  daily: Map<string, { count: number; score: number; danger: number; safe: number }>,
+): { label: string; count: number; average: number }[] {
+  if (sorted.length === 0) return [];
+  const rows: { label: string; count: number; average: number }[] = [];
+  const first = new Date(sorted[0].created_at);
+  const last = new Date(sorted[sorted.length - 1].created_at);
+  const cursor = new Date(first.getFullYear(), first.getMonth(), first.getDate());
+  const stop = new Date(last.getFullYear(), last.getMonth(), last.getDate());
+  while (cursor <= stop) {
+    const label = dayLabel(cursor);
+    const entry = daily.get(label);
+    rows.push({
+      label,
+      count: entry?.count ?? 0,
+      average: entry && entry.count > 0 ? Math.round((entry.score / entry.count) * 10) / 10 : 0,
+    });
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return rows;
 }
 
-function LineChart({ values, color, caption }: { values: number[]; color: string; caption: string }) {
+/** Round the top of the scale up, so one scan never sits on the top edge.
+ *  Every step is even, so the middle label is a whole number of scans. */
+function niceMax(value: number): number {
+  if (value <= 1) return 2;
+  const steps = [2, 4, 6, 10, 20, 40, 60, 100, 200, 400, 600, 1000];
+  return steps.find((step) => value <= step) ?? Math.ceil(value / 1000) * 1000;
+}
+
+function xAt(index: number, count: number): number {
+  if (count <= 1) return CHART.left + INNER_W / 2;
+  return CHART.left + (index / (count - 1)) * INNER_W;
+}
+
+function yAt(value: number, max: number): number {
+  const safe = Math.min(Math.max(value, 0), max);
+  return CHART.top + INNER_H - (safe / max) * INNER_H;
+}
+
+interface LineChartProps {
+  values: number[];
+  labels: string[];
+  color: string;
+  caption: string;
+  /** Use a fixed top for scales that must not move, like a risk score. */
+  fixedMax?: number;
+}
+
+function LineChart({ values, labels, color, caption, fixedMax }: LineChartProps) {
   if (values.length === 0) {
     return <p className="text-sm text-slate-500">No data in this period.</p>;
   }
-  const points = linePoints(values);
+
+  const max = fixedMax ?? niceMax(Math.max(...values));
+  const ticks = [0, max / 2, max];
+  const points = values.map((value, index) => `${xAt(index, values.length)},${yAt(value, max)}`).join(' ');
+
   return (
     <figure>
-      <svg viewBox="0 0 300 120" className="h-40 w-full" role="img" aria-label={caption}>
-        <line x1="8" y1="112" x2="292" y2="112" stroke="#334155" strokeWidth="1" />
-        <polyline points={points} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      <svg viewBox={`0 0 ${CHART.width} ${CHART.height}`} className="h-40 w-full" role="img" aria-label={caption}>
+        {ticks.map((tick) => (
+          <g key={tick}>
+            <line
+              x1={CHART.left}
+              x2={CHART.width - CHART.right}
+              y1={yAt(tick, max)}
+              y2={yAt(tick, max)}
+              stroke={tick === 0 ? '#334155' : '#1e293b'}
+              strokeWidth="1"
+            />
+            <text x={CHART.left - 5} y={yAt(tick, max) + 3} textAnchor="end" fontSize="8" fill="#64748b">
+              {Number.isInteger(tick) ? tick : tick.toFixed(1)}
+            </text>
+          </g>
+        ))}
+
+        {values.length > 1 && (
+          <polyline points={points} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        )}
+
+        {values.map((value, index) => (
+          <circle
+            key={`${labels[index]}-${index}`}
+            cx={xAt(index, values.length)}
+            cy={yAt(value, max)}
+            r="2.5"
+            fill={color}
+            stroke="#0f172a"
+            strokeWidth="1"
+          />
+        ))}
+
+        <text x={CHART.left} y={CHART.height - 6} fontSize="8" fill="#64748b" textAnchor="start">
+          {labels[0]}
+        </text>
+        {labels.length > 1 && labels[labels.length - 1] !== labels[0] && (
+          <text x={CHART.width - CHART.right} y={CHART.height - 6} fontSize="8" fill="#64748b" textAnchor="end">
+            {labels[labels.length - 1]}
+          </text>
+        )}
       </svg>
       <figcaption className="mt-1 text-xs text-slate-500">
         {caption} · highest {Math.max(...values)} · {values.length} day{values.length === 1 ? '' : 's'}
@@ -138,11 +228,7 @@ export default function AnalyticsDashboard({ history }: AnalyticsDashboardProps)
       average: filtered.length
         ? Math.round((filtered.reduce((sum, record) => sum + record.risk_score, 0) / filtered.length) * 10) / 10
         : 0,
-      days: [...daily.entries()].map(([label, entry]) => ({
-        label,
-        count: entry.count,
-        average: Math.round((entry.score / entry.count) * 10) / 10,
-      })),
+      days: filledDays(sorted, daily),
       weeks: [...weekly.entries()].map(([label, entry]) => ({ label, ...entry })),
       categories: [...categories.entries()]
         .map(([label, value]) => ({ label, value }))
@@ -207,8 +293,9 @@ export default function AnalyticsDashboard({ history }: AnalyticsDashboardProps)
               <h4 className="mb-3 text-xs font-semibold text-slate-400">Scans over time</h4>
               <LineChart
                 values={data.days.map((day) => day.count)}
+                labels={data.days.map((day) => day.label)}
                 color="#818CF8"
-                caption={`${data.days.length ? data.days[0].label : ''} to ${data.days.length ? data.days[data.days.length - 1].label : ''}`}
+                caption="Scans per day"
               />
             </div>
 
@@ -225,7 +312,13 @@ export default function AnalyticsDashboard({ history }: AnalyticsDashboardProps)
 
             <div className="rounded-xl bg-slate-900/40 p-4">
               <h4 className="mb-3 text-xs font-semibold text-slate-400">Average risk score by day</h4>
-              <LineChart values={data.days.map((day) => day.average)} color="#EF4444" caption="Average score (0 to 100)" />
+              <LineChart
+                values={data.days.map((day) => day.average)}
+                labels={data.days.map((day) => day.label)}
+                color="#EF4444"
+                caption="Average score (0 to 100)"
+                fixedMax={100}
+              />
             </div>
 
             <div className="rounded-xl bg-slate-900/40 p-4">
